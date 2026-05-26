@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm cho Bé Thỏ🐰🐇 (Câu 1 - 203)</title>
+    <style>
+        :root {
+            --primary-color: #2b6cb0;
+            --bg-color: #f7fafc;
+            --card-bg: #ffffff;
+            --text-color: #2d3748;
+            --success-color: #48bb78;
+            --error-color: #f56565;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Thanh bên điều hướng */
+        .sidebar {
+            width: 320px;
+            background-color: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .sidebar h2 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            text-align: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .grid-container {
+            flex: 1;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            padding-right: 5px;
+        }
+
+        .grid-item {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 0;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .grid-item:hover {
+            background-color: #e2e8f0;
+        }
+
+        .grid-item.active {
+            border: 2px solid var(--primary-color);
+            background-color: #ebf8ff;
+        }
+
+        .grid-item.answered-correct {
+            background-color: var(--success-color) !important;
+            color: white;
+            border-color: var(--success-color);
+        }
+
+        .grid-item.answered-wrong {
+            background-color: var(--error-color) !important;
+            color: white;
+            border-color: var(--error-color);
+        }
+
+        /* Khu vực hiển thị nội dung câu hỏi */
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .quiz-container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .question-header {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-button {
+            width: 100%;
+            text-align: left;
+            padding: 14px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-color);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-button:hover:not(:disabled) {
+            background-color: #edf2f7;
+            border-color: #cbd5e0;
+        }
+
+        /* Trạng thái click đáp án */
+        .option-button.correct {
+            background-color: #c6f6d5 !important;
+            border-color: var(--success-color) !important;
+            color: #22543d !important;
+            font-weight: 600;
+        }
+
+        .option-button.wrong {
+            background-color: #fed7d7 !important;
+            border-color: var(--error-color) !important;
+            color: #742a2a !important;
+            font-weight: 600;
+        }
+
+        /* Điều khiển nút tới lui */
+        .nav-controls {
+            max-width: 800px;
+            width: 100%;
+            margin: 20px auto 0 auto;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background-color: var(--primary-color);
+            color: white;
+            transition: background 0.2s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background-color: #234e76;
+        }
+
+        .nav-btn:disabled {
+            background-color: #cbd5e0;
+            cursor: not-allowed;
+        }
+
+        .stats {
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .stats div { margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>DANH SÁCH CÂU HỎI</h2>
+        <div class="grid-container" id="questionGrid">
+            </div>
+        <div class="stats">
+            <div style="color: var(--success-color);" id="correctCount">Đúng: 0</div>
+            <div style="color: var(--error-color);" id="wrongCount">Sai: 0</div>
+            <div id="progressCount">Tiến độ: 0 / 203</div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="quiz-container">
+            <div class="question-header" id="currentQuestionNum">Câu hỏi 1/203</div>
+            <div class="question-text" id="questionText">Nội dung câu hỏi đang tải...</div>
+            <div class="options-list" id="optionsContainer">
+                </div>
+        </div>
+
+        <div class="nav-controls">
+            <button class="nav-btn" id="prevBtn" onclick="changeQuestion(-1)">Câu Trước</button>
+            <button class="nav-btn" id="nextBtn" onclick="changeQuestion(1)">Câu Tiếp Theo</button>
+        </div>
+    </div>
+
+    <script>
+        // Cơ sở dữ liệu 203 câu hỏi đồng bộ với file dữ liệu của bạn
+        const quizData = [
+            { id: 1, q: "Hiện nay chủ nghĩa đế quốc và các thế lực thù địch, âm mưu chống phá cách mạng nước ta bằng chiến lược gì?", a: "Chiến lược \"trả đũa ồ ạt\"", b: "Chiến lược \"phản ứng nhanh\"", c: "Chiến lược \"Diễn biến hòa bình\", bạo loạn lật đổ", d: "Chiến lược \"vượt trên ngăn chặn\"", ans: "C" },
+            { id: 2, q: "Chiến lược \"Diễn biến hòa bình\" do lực lượng nào tiến hành?", a: "Chủ nghĩa đế quốc và các thế lực phản động tiến hành", b: "Chủ nghĩa đế quốc đứng đầu là Mỹ và các thế lực phản động tiến hành", c: "Chủ nghĩa đế quốc và các phần tử cơ hội tiến hành", d: "Chủ nghĩa đế quốc và các phần tử quá khích tiến hành", ans: "A" },
+            { id: 3, q: "Đối tượng của chiến lược \"diễn biến hòa bình\" là những nước nào?", a: "Các nước xã hội chủ nghĩa", b: "Các nước tiến bộ", c: "Các nước xã hội chủ nghĩa và các nước tiến bộ", d: "Các nước đối lập về chính trị đối với CNĐQ", ans: "C" },
+            { id: 4, q: "Biện pháp chủ yếu của chiến lược \"diễn biến hòa bình\" là gì?", a: "Không sử dụng chiến tranh.", b: "Răn đe quân sự, kết hợp với lật đổ.", c: "Sử dụng các thủ đoạn chống phá về kinh tế, chính trị, tư tưởng, văn hóa, xã hội, đối ngoại, an ninh.", d: "Phi quân sự", ans: "D" },
+            { id: 5, q: "Nội dung chủ yếu của chiến lược \"diễn biến hòa bình\" chống phá XHCN là gì?", a: "Sử dụng mọi thủ đoạn phi quân sự.", b: "Kích động các mâu thuẫn trong xã hội, tạo ra các lực lượng chính trị đối lập.", c: "Coi trọng khích lệ lối sống tư sản và từng bước làm phai nhạt mục tiêu, lí tưởng xã hội chủ nghĩa ở một bộ phận giới trẻ.", d: "Tất cả các đáp án trên", ans: "D" },
+            { id: 6, q: "Sự hình thành và phát triển của chiến lược \"diễn biến hòa bình\" qua mấy giai đoạn?", a: "2", b: "3", c: "4", d: "5", ans: "A" },
+            { id: 7, q: "Mốc thời gian ra đời của chiến lược \"diễn biến hòa bình\"?", a: "Tháng 10/1946", b: "Tháng 12/1946", c: "Tháng 10/1947", d: "Tháng 12/1947", ans: "B" },
+            { id: 8, q: "Ai là người đầu tiên đề xuất chiến lược \"diễn biến hòa bình\"?", a: "Ken nan", b: "Hary Truman", c: "Aixenhao", d: "Nich Xon", ans: "A" },
+            { id: 9, q: "Mốc thời gian nào Mỹ tuyên bố bình thường hoá quan hệ Việt Nam để sử dụng “diễn biến hoà bình” chống phá cách mạng Việt Nam?", a: "Ngày 11/6/1995", b: "Ngày 11/7/1995", c: "Ngày 11/8/1995", d: "Ngày 11/9/1995", ans: "B" },
+            { id: 10, q: "CNĐQ xác định nước nào là trọng điểm chống phá của chiến lược \"diễn biến hòa bình\"?", a: "Trung Quốc", b: "Triều Tiên", c: "Cu ba", d: "Việt Nam", ans: "D" },
+            { id: 11, q: "Hiện nay CNĐQ xác định chống phá trên lĩnh vực nào là ngòi nổ của chiến lược \"diễn biến hòa bình\" chống phá cách mạng Việt Nam?", a: "Chính trị", b: "Kinh tế", c: "Dân tộc, tôn giáo", d: "Ngoại giao", ans: "C" },
+            { id: 12, q: "Mục tiêu của các thế lực thù địch thực hiện \"diễn biến hòa bình\", bạo loạn lật đổ đối với Việt Nam là gì?", a: "Chi phối về kinh tế và buộc ta lệ thuộc vào chúng.", b: "Thực hiện âm mưu xóa bỏ vai trò lãnh đạo của Đảng, xóa bỏ chế độ XHCN ở nước ta theo con đường CNTB và lệ thuộc vào CNĐQ.", c: "Lôi kéo Việt Nam đi theo chủ nghĩa tư bản và chuyển hóa theo quỹ đạo chủ nghĩa tư bản.", d: "Xóa bỏ nền văn hóa tiên tiến, đậm đà bản sắc dân tộc.", ans: "B" },
+            { id: 13, q: "Âm mưu \"Diễn biến hòa bình\" xác định tấn công trên lĩnh vực nào là \"mũi đột phá\" và là nội dung trọng yếu, là lĩnh vực có lợi hại nhất?", a: "Kinh tế", b: "Chính trị", c: "Tư tưởng - văn hóa", d: "Quốc phòng - An ninh", ans: "C" },
+            { id: 14, q: "Thế lực thù địch đã lợi dụng những vấn đề gì để chống phá cách mạng Việt Nam về vấn đề dân tộc?", a: "Lợi dụng các mâu thuẫn nội bộ trong đồng bào dân tộc để kích động bạo loạn.", b: "Lợi dụng những khó khăn ở vùng đồng bào dân tộc ít người và những tồn tại do lịch sử để lại.", c: "Lợi dụng các mâu thuẫn giữa các dân tộc do nhiều nguyên nhân gây ra.", d: "Lợi dụng các hủ tục lạc hậu của đồng bào dân tộc ít người để kích động.", ans: "B" },
+            { id: 15, q: "Nội dung nào sau đây nằm trong âm mưu \"Diễn biến hòa bình\" trên lĩnh vực tư tưởng văn hóa chống phá Việt Nam của các lực lượng thù địch?", a: "Xóa bỏ chủ nghĩa Mác - Lênin, tư tưởng Hồ Chí Minh, phá vỡ nền tảng tư tưởng của Đảng Cộng sản Việt Nam và của toàn xã hội ta.", b: "Truyền bá tư tưởng tư sản vào các tầng lớp nhân dân.", c: "Thực hiện \"xâm nhập\" về văn hóa, làm mất bản sắc dân tộc của nền văn hóa Việt Nam, làm phai mờ các giá trị văn hóa truyền thống và cách mạng, gieo rắc văn hóa tư sản phản động, suy đồi.", d: "Tất cả các nội dung trên.", ans: "D" },
+            { id: 16, q: "Quan điểm chỉ đạo phòng chống chiến lược \"Diễn biến hòa bình\" của Đảng và nhà nước ta gồm mấy nội dung?", a: "3", b: "4", c: "5", d: "6", ans: "A" },
+            { id: 17, q: "Phương châm tiến hành xử lý khi có bạo loạn diễn ra là gì?", a: "Linh hoạt, khôn khéo, đúng đối tượng. Sử dụng lực lượng và phương pháp đấu tranh phù hợp không để lan rộng, kéo dài.", b: "Kiên quyết, mềm dẻo, đúng đối tượng, không để lan rộng, kéo dài.", c: "Nhanh gọn, kiên quyết, triệt để, đúng đối tượng, không để lan rộng, kéo dài.", d: "Chủ động, kiên quyết, khôn khéo xử lý tình huống khi có bạo loạn xảy ra, giải quyết các vụ gây rối không để phát triển thành bạo loạn.", ans: "D" },
+            { id: 18, q: "Các hình thức bạo loạn lật đổ gồm những hình thức nào?", a: "Bạo loạn chính trị; bạo loạn quân sự.", b: "Bạo loạn chính trị; bạo loạn vũ trang, bạo loạn quân sự", c: "Bạo loạn chính trị; bạo loạn vũ trang. Kết hợp bạo loạn chính trị với bạo loạn vũ trang.", d: "Bạo loạn chính trị; bạo loạn vũ trang", ans: "C" },
+            { id: 19, q: "Chọn nội dung sai trong những giải pháp phòng chống chiến lược \"Diễn biến hòa bình\", bạo loạn lật đổ dưới đây?", a: "Nâng cao nhận thức về âm mưu thủ đoạn của các thế lực thù địch, nắm chắc mọi diễn biến không để bị động bất ngờ.", b: "Xây dựng phương án không để các thế lực thù địch chủ động chống phá.", c: "Xây dựng ý thức bảo vệ Tổ quốc cho toàn dân.", d: "Chăm lo xây dựng lực lượng vũ trang địa phương vững mạnh.", ans: "B" },
+            { id: 20, q: "Nguyên tắc xử lý tốt nhất khi có bạo loạn diễn ra là gì?", a: "Nhanh gọn, kiên quyết, linh hoạt, đúng đối tượng. Sử dụng lực lượng và phương pháp đấu tranh phù hợp không để lan rộng, kéo dài.", b: "Nhanh gọn, kiên quyết, triệt để, đúng đối tượng, không để lan rộng, kéo dài.", c: "Linh hoạt, khôn khéo, đúng đối tượng. Sử dụng lực lượng và phương pháp đấu tranh phù hợp không để lan rộng, kéo dài.", d: "Kiên quyết, mềm dẻo, đúng đối tượng, không để lan rộng kéo dài", ans: "A" },
+            { id: 21, q: "\"Tự diễn biến\", \"tự chuyển hóa\" về tư tưởng chính trị là gì?", a: "Là những thay đổi theo hướng phủ định chế độ xã hội chủ nghĩa.", b: "Là sự giảm sút niềm tin vào chân lý, tin tưởng vào các quan điểm, tư tưởng quan điểm phi pháp quyền của chủ nghĩa Mác - Lênin, của Đảng Cộng sản Việt Nam.", c: "Là hiện tượng sùng bái tư tưởng đạo đức, lối sống tư sản", d: "Đáp án A và B.", ans: "A" },
+            { id: 22, q: "Nội dung nào sau đây nằm trong âm mưu \"Diễn biến hòa bình\" trên lĩnh vực tư tưởng, văn hóa chống phá Việt Nam của các lực lượng thù địch?", a: "Xóa bỏ chủ nghĩa Mác - Lênin, tư tưởng Hồ Chí Minh, phá vỡ nền tảng tư tưởng của Đảng Cộng sản Việt Nam và của toàn xã hội ta.", b: "Truyền bá tư tưởng tư sản vào các tầng lớp nhân dân.", c: "Thực hiện \"xâm nhập\" về văn hóa, làm mất bản sắc dân tộc của nền văn hóa Việt Nam, làm phai mờ các giá trị văn hóa truyền thống và cách mạng, gieo rắc văn hóa tư sản phản động, suy đồi.", d: "Tất cả các nội dung trên.", ans: "D" },
+            { id: 23, q: "Trên địa bàn Tây Nam Bộ, các thế lực phản động muốn dựng lên Nhà nước gì chống phá cách mạng nước ta?", a: "Nhà nước Chăm Pa.", b: "Nhà nước H. Mông.", c: "Nhà nước Cộng hòa Degar.", d: "Nhà nước Khmer Krom.", ans: "D" },
+            { id: 24, q: "Hình thức nào sau đây là hình thức đấu tranh phòng chống bạo loạn lật đổ?", a: "Đấu tranh chính trị; Đấu tranh quân sự; Đấu tranh kinh tế; Đấu tranh ngoại giao.", b: "Đấu tranh chính trị; Đấu tranh vũ trang; Đấu tranh kinh tế; Đấu tranh ngoại giao.", c: "Đấu tranh chính trị; Đấu tranh quân sự; Đấu tranh kinh tế- xã hội; Đấu tranh ngoại giao.", d: "Đấu tranh chính trị; Đấu tranh tư tưởng; Đấu tranh quân sự; Đấu tranh kinh tế; Đấu tranh ngoại giao.", ans: "A" },
+            { id: 25, q: "Quan điểm tư tưởng chỉ đạo phòng chống bạo loạn lật đổ là gì?", a: "Phát huy sức mạnh tổng hợp của toàn dân, của cả hệ thống chính trị, đấu tranh toàn diện với các thế lực thù địch.", b: "Phát huy sức mạnh tổng hợp của toàn dân, của cả hệ thống chính trị, đấu tranh toàn diện với các thế lực thù địch", c: "Khi xảy ra bạo loạn lật đổ, phải sử dụng các biện pháp đấu tranh tổng hợp, giải quyết nhanh gọn, kiên quyết, linh hoạt, đúng đối tượng, không để kéo dài, lan rộng.", d: "Tham gia củng cố cơ sở chính trị, vận động quần chúng", ans: "C" },
+            { id: 26, q: "Quan điểm tư tưởng chỉ đạo phòng chống bạo loạn lật đổ?", a: "Xây dựng quân đội nhân dân và công an nhân dân cách mạng, chính quy, tinh nhuệ, từng bước hiện đại.", b: "Chủ động phòng ngừa không để xảy ra bạo loạn là cách tốt nhất.", c: "Đổi mới tư duy đối ngoại để theo kịp sự phát triển mau lẹ của tình hình thế giới.", d: "Cần có sự phối hợp chặt chẽ giữa các lực lượng trên địa bàn để nắm chắc và đánh giá đúng tình hình, phát hiện kịp thời các mâu thuẫn nội bộ, giải quyết kịp thời mâu thuẫn đó.", ans: "B" },
+            { id: 27, q: "Tìm cụm từ còn thiếu trong dấu 3 chấm \"Dân tộc là ….., hình thành trong lịch sử, tạo lập một quốc gia, trên cơ sở cộng đồng bền vững về : lãnh thổ quốc gia, kinh tế, ngôn ngữ, truyền thống, văn hoá, đặc điểm tâm lý, ý thức về dân tộc và tên gọi dân tộc\"?", a: "Tộc người ổn định.", b: "Tập thể cộng đồng người ổn định.", c: "Tên gọi của mỗi quốc gia.", d: "Cộng đồng người ổn định.", ans: "D" },
+            { id: 28, q: "Tìm cụm từ còn thiếu trong dấu 3 chấm \"Dân tộc là cộng đồng người ổn định, hình thành trong lịch sử, tạo lập một quốc gia dựa trên cơ sở cộng đồng bền vững về….., truyền thống văn hoá, đặc điểm tâm lý, ý thức về dân tộc và tên gọi dân tộc \"?", a: "Lãnh thổ quốc gia, kinh tế, ngôn ngữ.", b: "Tập thể cộng đồng người ổn định.", c: "Tên gọi của mỗi quốc gia.", d: "Cộng đồng người ổn đinh", ans: "A" },
+            { id: 29, q: "Nội dung nào dưới đây nói về quyền bình đẳng giữa các dân tộc và văn hóa dân tộc?", a: "Các dân tộc có nghĩa vụ phải sử dụng tiếng nói, chữ viết của mình.", b: "Các dân tộc có quyền dùng tiếng nói, chữ viết của mình.", c: "Các dân tộc có duy trì mọi phong tục tập quán của dân tộc mình.", d: "Các dân tộc không được duy trì những lễ hội riêng tiếng nói, chữ viết của mình.", ans: "B" },
+            { id: 30, q: "Quan điểm chủ nghĩa Mác Lênin về vấn đề dân tộc?", a: "Vấn đề dân tộc là vấn đề chiến lược của cách mạng XHCN.", b: "Vấn đề dân tộc phải gắn chặt với vấn đề giai cấp.", c: "Giải quyết vấn đề dân tộc vừa là mục tiêu, vừa là động lực của cách mạng xã hội chủ nghĩa.", d: "Tất cả các đáp án trên", ans: "D" },
+            { id: 31, q: "Tìm cụm từ còn thiếu trong dấu 3 chấm \"Giải quyết vấn đề dân tộc thực chất là xác lập… ... giữa các dân tộc trong một quốc gia, giữa các quốc gia dân tộc trên các lĩnh vực kinh tế, văn hoá, xã hội”", a: "Quan hệ công bằng, bình đẳng.", b: "Quan hệ bình đẳng, dân chủ.", c: "Quan hệ công bằng, dân chủ.", d: "Quan hệ bình đẳng, dân chủ, đoàn kết", ans: "A" },
+            { id: 32, q: "Mục tiêu xây dựng mối quan hệ tốt đẹp giữa các dân tộc theo tư tưởng của Chủ tịch Hồ Chí Minh là?", a: "Bình đẳng, đoàn kết, tôn trọng và giúp đỡ nhau cùng phát triển đi lên con đường ấm no, hạnh phúc.", b: "Xây dựng tinh thần đoàn kết, tôn trọng và giúp đỡ nhau cùng phát triển đi lên con đường ấm no, hạnh phúc.", c: "Xây dựng tinh thần đoàn kết bình đẳng, tôn trọng và giúp đỡ nhau cùng phát triển đi lên con đường ấm no, hạnh phúc.", d: "Tương trợ, đoàn kết giúp đỡ nhau cùng phát triển đi lên con đường ấm no, hạnh phúc.", ans: "A" },
+            { id: 33, q: "Nội dung nào thể hiện nét đặc trưng của dân tộc Việt Nam ?", a: "Các dân tộc sống trên một quốc gia thống nhất.", b: "Các dân tộc ở Việt Nam có truyền thống văn hóa.", c: "Các dân tộc có quy mô dân số và trình độ phát triển không đều.", d: "các dân tộc bố trí tập trung đồng đều", ans: "C" },
+            { id: 34, q: "Tìm cụm từ còn thiếu trong dấu 3 chấm về quan điểm, chính sách dân tộc của Đảng, Nhà nước ta hiện nay \"Thực hiện chính sách…… giữa các dân tộc tạo mọi điều kiện để các dân tộc phát triển đi lên con đường văn minh, tiến bộ, gắn bó mật thiết với sự phát triển chung của cộng đồng các dân tộc Việt Nam\"?", a: "Dân chủ, bình đẳng, đoàn kết tương trợ", b: "Bình đẳng đoàn kết, tương trợ", c: "Bình đẳng, đoàn kết, giúp đỡ, tương trợ", d: "Tất cả đáp án trên", ans: "B" },
+            { id: 35, q: "Nước ta hiện nay có bao nhiêu dân tộc?", a: "51", b: "53", c: "54", d: "55", ans: "C" },
+            { id: 36, q: "Tính chất đặc trưng của tôn giáo là gì?", a: "Tính chính trị của tôn giáo.", b: "Tính cưỡng bức của tôn giáo.", c: "Tính lịch sử, tính quần chúng, tính chính trị của tôn giáo.", d: "Tính giai cấp, tính quần chúng", ans: "C" },
+            { id: 37, q: "Nội dung cốt lõi của công tác tôn giáo ở Việt Nam là gì?", a: "Là công tác vận động quần chúng sống \"tốt đời, đẹp đạo\", góp phần xây dựng và bảo vệ Tổ quốc Việt Nam xã hội chủ nghĩa.", b: "Vận động quần chúng sống \"phúc âm trong lòng dân tộc\", góp phần xây dựng và bảo vệ Tổ quốc Việt Nam xã hội chủ nghĩa.", c: "Vận động quần chúng sống \"kính chúa yêu nước\", góp phần xây dựng và bảo vệ Tổ quốc Việt Nam xã hội chủ nghĩa.", d: "vận động quần chúng sống \"từ bi, bác ái\", góp phần xây dựng và bảo vệ Tổ quốc Việt Nam xã hội chủ nghĩa.", ans: "A" },
+            { id: 38, q: "Thủ đoạn lợi dụng vấn đề dân tộc, tôn giáo chống phá cách mạng Việt Nam của các thế lực thù địch là gì?", a: "Kích động, lôi kéo, chia rẽ.", b: "Rất thâm độc, tinh vi, xảo quyệt làm cho người ta tin và làm theo.", c: "Trực diện, tinh vi, độc ác.", d: "Dùng chính trị kết hợp bạo lực", ans: "B" },
+            { id: 39, q: "Nội dung nào là quan điểm của Đảng, Nhà nước ta về vấn đề tôn giáo hiện nay là gì?", a: "Đồng bào tôn giáo là một bộ phận quan trọng của khối đại đoàn kết toàn dân tộc.", b: "Tôn giáo có những giá trị văn hoá, đạo đức tích cực phù hợp với xã hội mới.", c: "Tôn giáo còn tồn tại lâu dài, còn là nhu cầu tinh thần của một bộ phận nhân dân.", d: "Tất cả đều đúng.", ans: "D" },
+            { id: 40, q: "Có mấy giải pháp cụ thể trong đấu tranh phòng, chống sự lợi dụng vấn đề dân tộc, tôn giáo chống phá cách mạng Việt Nam của các thế lực thù địch?", a: "4", b: "5", c: "6", d: "7", ans: "B" },
+            { id: 41, q: "Ở Việt Nam chúng ta hiện nay có mấy tôn giáo lớn hiện nay?", a: "5 (phật giáo, tin lành, hồi giáo, cao đài, hoà hảo)", b: "6 (phật giáo, công giáo, tin lành, hồi giáo, cao đài, hoà hảo)", c: "7 (Phật giáo, công giáo, tin lành, hồi giáo, cao đài, hoà hảo, thiên chúa)", d: "8 (Phật giáo, công giáo, tin lành, hồi giáo, cao đài, hoà hảo, thiên chúa, minh sự đạo, minh hiếu đạo)", ans: "B" },
+            { id: 42, q: "Tìm cụm từ còn thiếu trong dấu 3 chấm thể hiện đúng quan điểm tôn giáo của Đảng, Nhà nước ta hiện nay: “Các tôn giáo được quyền hoạt động trong khuôn khổ của pháp luật và ...”", a: "Tôn trọng trong xã hội.", b: "Bình đẳng trước tôn giáo.", c: "Đoàn kết giữa tôn giáo.", d: "Bình đẳng trước pháp luật.", ans: "D" },
+            { id: 43, q: "Nội dung nào sau đây đúng với giải pháp nâng cao nhận thức xây dựng khối đại đoàn kết dân tộc, tôn giáo?", a: "Chăm lo nâng cao đời sống vật chất tinh thần của đồng bào các dân tộc, các tôn giáo.", b: "Thực hiện tốt các chính sách về dân tộc, tôn giáo và bảo đảm tự do tín ngưỡng, tôn giáo.", c: "Đồng bào tôn giáo là một bộ phận quan trọng trong khối đại đoàn kết toàn dân tộc.", d: "tất cả đều đúng", ans: "A" },
+            { id: 44, q: "Nội dung nào sau đây đúng với quan điểm của Đảng ta về tôn giáo ở Việt Nam?", a: "Tôn giáo phản ánh khát vọng về một xã hội tự do, bình đẳng và bác ái của quần chúng, trở thành nhu cầu tinh thần của một bộ phận đông đảo quần chúng nhân dân’", b: "Tình hình tôn giáo còn có những diễn biến phức tạp, tiềm ẩn những nhân tố gây mất ổn định.", c: "Phân biệt rõ mối quan hệ giữa hai mặt chính trị và tư tưởng trong giải quyết vấn đề tôn giáo.", d: "Công tác tôn giáo vừa quan tâm giải quyết nhu cầu hợp lý lý tín ngưỡng của quần chúng, vừa đấu tranh chống dịch lợi dụng tôn giáo để chống phá cách mạng.", ans: "D" },
+            { id: 45, q: "Nội dung nào sau đây đúng với quan điểm về dân tộc của Đảng ta hiện nay?", a: "Thực hiện chính sách ưu tiên trong đào tạo, bồi dưỡng cán bộ, trí thức là người dân tộc thiểu số.", b: "Phải quan tâm, chăm lo, đào tạo cán bộ cho các dân tộc, có cơ cấu hợp lý về đội ngũ cán bộ làm công tác đảng, quản lý nhà nước ở cơ sở.", c: "Nâng cao đời sống đồng bào các dân tộc thiểu số, giữ gìn và phát huy bản sắc văn hóa các dân tộc.", d: "Có chính sách đầu tư thu hút nhân tài về các địa phương, trẻ hóa đội ngũ cán bộ ở cơ sở", ans: "C" },
+            { id: 46, q: "Nội dung nào sau đây đúng với chính sách dân tộc của Đảng và Nhà nước ta hiện nay?", a: "Mỗi dân tộc ở Việt Nam đều có sắc thái văn hóa riêng, góp phần làm nên sự đa dạng, phong phú, thống nhất của văn hóa Việt Nam.", b: "Quy hoạch, phân bổ, sắp xếp lại dân cư, gắn phát triển kinh tế với bảo đảm an ninh, quốc phòng.", c: "Các dân tộc thiểu số ở Việt Nam cư trú phân tán và xen kẽ trên địa bàn rộng lớn, chủ yếu là miền núi, biên giới, hải đảo.", d: "Nâng cao đời sống đồng bào các dân tộc thiểu số, giữ gìn và phát huy bản sắc văn hóa các dân tộc.", ans: "B" },
+            { id: 47, q: "Nội dung nào sau đây đúng với đặc điểm của dân tộc Việt Nam?", a: "Các dân tộc thiểu số ở Việt Nam cư trú phân tán và xen kẽ trên địa bàn rộng lớn, chủ yếu là miền núi, biên giới, hải đảo.", b: "Các dân tộc thực hiện bình đẳng, đoàn kết, tôn trọng giúp đỡ nhau cùng tiến bộ giữa các dân tộc.", c: "Thực hiện bình đẳng giữa các dân tộc cả về quyền và nghĩa vụ, không phân biệt dân tộc đông người hay dân tộc ít người, miền xuôi hay miền ngược.", d: "Các dân tộc được quy hoạch phân bổ sắp xếp lại dân cư.", ans: "A" },
+            { id: 48, q: "Tìm cụm từ còn thiếu trong dấu 3 chấm thể hiện đúng chính sách tôn giáo của Đảng và Nhà nước ta hiện nay: “Đấu tranh ngăn chặn các hoạt động ............. làm phương hại đến lợi ích chung của đất nước”", a: "“Diễn biến hòa bình”, “bạo loạn lật đổ” của các thế lực thù địch lợi dụng tôn giáo.", b: "Của các thế lực thù địch lợi dụng tín ngưỡng tôn giáo và mê tín dị đoan.", c: "Của các tổ chức tôn giáo không được pháp luật Việt Nam thừa nhận.", d: "Mê tín dị đoan, các hành vi lợi dụng tín ngưỡng tôn giáo.", ans: "D" },
+            { id: 49, q: "Nội dung nào sau đây đúng với thủ đoạn lợi dụng vấn đề dân tộc, tôn giáo chống phá cách mạng Việt Nam của các thế lực thù địch?", a: "Trực tiếp phá hoại khối đại đoàn kết toàn dân tộc, chia rẽ dân tộc đa số với dân tộc thiểu số và giữa các dân tộc thiểu số với nhau.", b: "Chúng tập trung phá hoại các cơ sở kinh tế xã hội; mua chuộc, lôi kéo, ép buộc đồng bào các dân tộc, tôn giáo chống đối chính quyền.", c: "Chia rẽ đồng bào theo tôn giáo và không theo tôn giáo, giữa đồng bào theo các tôn giáo khác nhau, hòng làm suy yếu khối đại đoàn kết dân tộc.", d: "Vô hiệu hóa sự quản lý của Nhà nước đối với các lĩnh vực đời sống xã hội, gây mất ổn định chính trị xã hội, nhất là vùng dân tộc, tôn giáo.", ans: "B" },
+            { id: 50, q: "Nội dung nào sau đây đúng với một số giải pháp nâng cao nhận thức thực hiện khối đại đoàn kết dân tộc cho đồng bào dân tộc, tôn giáo?", a: "Phát huy vai trò của cả hệ thống chính trị; của những người có uy tín trong các dân tộc, tôn giáo tham gia vào tuyên truyền, giám sát, đóng góp tích cực xây dựng hệ thống chính trị ở cơ sở vùng dân tộc, vùng tôn giáo.", b: "Tập trung hoàn thiện và triển khai thực hiện tốt các chính sách dân tộc, tôn giáo; có những chính sách đặc thù giải quyết khó khăn cho đồng bào dân tộc thiểu số; thực hiện tốt đoàn kết tôn giáo, đại đoàn kết toàn dân tộc.", c: "Phát huy những giá trị văn hóa, đạo đức tốt đẹp của các tôn giáo. Động viên, giúp đỡ các đồng bào theo đạo và các chức sắc tôn giáo sống “tốt đời, đẹp đạo”.", d: "Nghiêm trị mọi âm mưu, hành động chia rẽ, phá hoại khối đại đoàn kết toàn dân tộc, lợi dụng vấn đề dân tộc, tôn giáo cản trở sự phát triển của đất nước.", ans: "A" },
+            { id: 51, q: "Nội dung nào sau đây đúng với chính sách của Đảng, Nhà nước ta về dân tộc?", a: "Nâng cao đời sống đồng bào các dân tộc thiểu số, giữ gìn và phát huy bản sắc văn hóa các dân tộc.", b: "Chống tư tưởng dân tộc nước lớn, hẹp hòi, vị kỷ, chia rẽ dân tộc, lợi dụng vấn đề dân tộc để gây mất ổn định chính trị - xã hội.", c: "Giữ gìn bản sắc văn hóa riêng của các dân tộc, phát triển và làm phong phú thêm nền văn hóa Việt Nam tiên tiến, đậm đà bản sắc dân tộc.", d: "Củng cố và nâng cao chất lượng hệ thống chính trị ở cơ sở vùng đồng bào dân tộc thiểu số.", ans: "D" },
+            { id: 52, q: "Theo hướng dẫn kỹ thuật phân loại rác tại nguồn của Bộ Tài nguyên và Môi trường, chất thải rắn sinh hoạt được phân làm mấy loại?", a: "3 loại gồm: chất thải tái chế, chất thải thực phẩm và chất thải khác", b: "4 loại gồm: chất thải tái chế, chất thải thực phẩm, chất thải nguy hại và chất thải khác", c: "2 loại gồm: chất thải tái chế và chất thải không tái chế", d: "Cả ba đáp án trên", ans: "A" },
+            { id: 53, q: "Những loại chất thải rắn sinh hoạt nào sau đây có thể tái chế được?", a: "Giấy thải, nhựa thải, kim loại thải", b: "Giấy thải, nhựa thải, kim loại thải, thủy tinh thải", c: "Giấy thải, vải, đồ da, đồ gỗ, cao su, thiết bị điện tử thải bỏ", d: "Tất cả các đáp án trên", ans: "B" },
+            { id: 54, q: "Chất thải nguy hại gồm những loại gì?", a: "Bao bì đựng thuốc bảo vệ thực vật, axit thải, dung môi thải, kiềm thải, dầu mỡ công nghiệp, chất tẩy rửa có thành phần nguy hại, bình gas mini từ hoạt động sinh hoạt...", b: "Các loại bóng đèn huỳnh quang thải; thủy tinh hoạt tính thải; nhiệt kế chứa thủy ngân thải.", c: "Các loại pin, ắc quy thải.", d: "Tất cả các loại trên", ans: "D" },
+            { id: 55, q: "Chất lượng môi trường không khí ở Việt Nam (VN AQI) được phân làm mấy loại?", a: "4 loại gồm xanh, vàng, đỏ, nâu", b: "5 loại gồm xanh, vàng, đỏ, tím, nâu", c: "6 loại gồm xanh, vàng, cam, đỏ, tím, nâu", d: "7 loại gồm xanh, vàng, cam, hồng, đỏ, tím, nâu", ans: "C" },
+            { id: 57, q: "Mức độ ô nhiễm không khí nghiêm trọng nhất được quy định bằng màu gì?", a: "Đỏ", b: "Nâu", c: "Cam", d: "Tím", ans: "B" },
+            { id: 58, q: "Theo khuyến cáo của Bộ Y tế, vào những ngày môi trường không khí bị ô nhiễm ở mức đỏ cần làm gì?", a: "Hạn chế hoạt động ngoài trời, hạn chế mở cửa sổ, cửa ra vào thời điểm không khí bị ô nhiễm nặng...", b: "Đeo khẩu trang khi ra ngoài", c: "Vệ sinh mũi, súc họng sáng tối bằng nước muối sinh lý, đặc biệt sau khi ra đường.", d: "Tất cả các biện pháp trên.", ans: "D" },
+            { id: 59, q: "Ngày Môi trường thế giới hàng năm tổ chức vào ngày nào?", a: "Ngày 4/6", b: "Ngày 5/6", c: "Ngày 6/6", d: "Ngày 7/6", ans: "B" },
+            { id: 60, q: "Chủ đề của Ngày Môi trường Thế giới năm 2024 là gì?", a: "Ngày thứ Bảy cuối cùng của tháng 2", b: "Ngày thứ Bảy cuối cùng của tháng 3", c: "Ngày thứ Bảy cuối cùng của tháng 4", d: "Ngày thứ Bảy cuối cùng của tháng 5", ans: "B" },
+            { id: 61, q: "Chủ đề sự kiện Giờ Trái Đất 2024 là gì?", a: "Kiến tạo tương lai, bây giờ hoặc không bao giờ", b: "Giảm phát thải khí nhà kính", c: "Tiết kiệm năng lượng, bảo vệ tương lai", d: "Giảm dấu chân Carbon - hướng tới Net Zero", ans: "D" },
+            { id: 62, q: "Hoạt động chính trong sự kiện giờ trái đất 2024 là gì?", a: "Tắt đèn và các thiết bị không cần thiết trong một giờ đồng hồ", b: "Tổ chức nhặt rác, dọn dẹp vệ sinh môi trường sống", c: "Tổ chức các hoạt động trồng cây", d: "Tổ chức hoạt động đổi giấy vụn lấy cây xanh", ans: "A" },  
+            { id: 63, q: "Chiến dịch làm cho thế giới sạch hơn do quốc gia nào khởi xướng?", a: "Hoa Kỳ", b: "Đức", c: "Nhật", d: "Australia", ans: "D" },
+            { id: 64, q: "Hoạt động nào sau đây gây ô nhiễm không khí?", a: "Sản xuất công nghiệp", b: "Phun thuốc trừ sâu", c: "Vứt rác bừa bãi", d: "Chặt phá rừng", ans: "A" },
+            { id: 65, q: "Các hoạt động chính trong chiến dịch làm cho thế giới sạch hơn tại Việt Nam gồm :?", a: "Ra quân làm vệ sinh môi trường", b: "Tổ chức các hoạt động trồng cây xanh", c: "Đẩy mạnh công tác tuyên truyền, phổ biến, giáo dục nhằm nâng cao ý thức, trách nhiệm của người dân, cộng đồng trong việc bảo vệ, giữ gìn, đảm bảo vệ sinh môi trường", d: "Tất cả các hoạt động trên", ans: "D" },
+            { id: 66, q: "Mỗi ngày Việt Nam thải ra môi trường khoảng bao nhiêu tấn rác thải sinh hoạt?", a: "100.000 tấn", b: "60.000 tấn", c: "90.000 tấn", d: "50.000 tấn", ans: "B" },
+            { id: 67, q: "Nguyên nhân chủ yếu gây ô nhiễm khí thải?", a: "Do hoạt động phun trào của núi lửa", b: "Do quá trình đốt cháy nguyên liệu", c: "Do hô hấp ở thực vật", d: "Do lũ lụt", ans: "B" },
+            { id: 68, q: "Nguyên nhân trực tiếp của biến đổi khí hậu toàn cầu hiện nay là gì?", a: "Ô nhiễm môi trường", b: "Suy giảm tầng ôzon", c: "Môi trường nước", d: "Môi trường đất, môi trường nước, môi trường không khí.", ans: "B" },
+            { id: 69, q: "Các hoá chất bảo vệ thực vật và chất độc hoá học tích tụ ở những môi trường nào?", a: "Môi trường đất, môi trường không khí.", b: "Môi trường nước. Môi trường Không khí.", c: "Môi trường nước.", d: "Môi trường Đất, môi trường nước, môi trường không khí", ans: "D" },
+            { id: 70, q: " Để bảo vệ thiên nhiên hoang dã cần ngăn chặn hoạt động nào dưới đây?", a: " Trồng cây, gây rừng để tạo môi trường sống cho động vật hoang dã.", b: " Săn bắt thú hoang dã, quý hiếm.", c: "Xây dựng các khu bảo tồn, rừng đầu nguồn.", d: " Bảo vệ rừng già, rừng đầu nguồn. ", ans: "B" },
+            { id: 71, q: " Luật bảo vệ môi trường được Nhà nước ta ban hành lần đầu tiên vào?", a: " Tháng 8-1991.", b: " Tháng 1-1994.", c: " Tháng 12-2003.", d: " Tháng 4- 2007.", ans: "B" },
+            { id: 72, q: " Nhà nước ban hành Luật bảo vệ môi trường nhằm mục đích gì?", a: " Tăng cường công tác quản lí của Nhà nước về bảo vệ môi trường.", b: " Xử phạt các hành vi vi phạm môi trường.", c: " Xây dựng ý thức trách nhiệm bảo vệ môi trường cho người dân.", d: " Thực hiện vai trò quản lí của Nhà nước đối với môi trường. ", ans: "A" },
+            { id: 73, q: " Hiện nay Việt Nam đang đứng thứ mấy trên thế giới về ô nhiễm rác thải biển, đặc biệt là rác thải nhựa?", a: "Thứ 2.", b: "Thứ 3.", c: "Thứ 4.", d: "Thứ 5", ans: "A" },
+            { id: 74, q: " Biểu hiện của biến đổi khí hậu là gì?", a: " Nhiệt độ trung bình tăng cao.", b: " Mực nước biển dâng.", c: " Thiên tai xảy ra ngày càng nhiều.", d: " Cả 3 biểu hiện trên .", ans: "D" },
+            { id: 75, q: " Nội dung nào dưới đây là một trong các mục tiêu của chính sách tài nguyên và bảo vệ môi trường?", a: " Khai thác nhiều tài nguyên để đẩy mạnh phát triển kinh tế.", b: " Sử dụng hợp tái nguyên.", c: "Ngăn chặn tình trạng huỷ hoại môi trường.", d: " Áp dụng công nghệ hiện đại để xử lí chất thải.", ans: "B" },
+            { id: 76, q: " Anh (Chị) cho biết vị trí của pháp luật về bảo đảm trật tự, an toàn giao thông là gì?", a: "Là một bộ phận của hệ thống pháp luật hành chính Nhà nước, nhằm thực hiện chức năng quản lý của Nhà nước đối với xã hội.", b: " Là một trong lĩnh vực quản lý của Nhà nước về trật tự, an toàn giao thông.", c: " Là một bộ phận của hệ thống pháp luật hành chính Nhà nước.", d: "Cả A và B.", ans: "C" },
+            { id: 77, q: "Mục đích của pháp luật về bảo đảm trật tự, an toàn giao thông là gì?", a: "Nhằm điều chỉnh các quan hệ xã hội phát sinh trong quá trình tổ chức, thực hiện hoạt động chấp hành và điều hành của các cơ quan quản lý nhà nước, tổ chức xã hội và công dân trên lĩnh vực bảo đảm trật tự, an toàn giao thông.", b: "Nhằm ngăn chặn, làm giảm từng bước vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông ở cấp độ thấp nhất.", c: "Nhằm hạn chế tối đa các nguyên nhân, điều kiện dẫn đến vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông.", d: "Nhằm khắc phục triệt để không còn hiện tượng vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông.", ans: "A" },
+            { id: 78, q: "Vai trò của pháp luật về bảo đảm trật tự, an toàn giao thông là gì?", a: "Là ý chí của Nhà nước để chỉ đạo và tổ chức thực hiện bảo đảm trật tự, an toàn giao thông.", b: "Là cơ sở, công cụ pháp lý quan trọng để thực hiện chức năng quản lý Nhà nước về bảo đảm trật tự, an toàn giao thông, trật tự an toàn xã hội.", c: "Là nội dung quan trọng để bảo đảm trật tự, an toàn giao thông, trật tự an toàn xã hội.", d: "Cả A và B.", ans: "D" },
+            { id: 79, q: "Chủ thể nào có thẩm quyền ban hành các văn bản quy phạm pháp luật có liên quan đến bảo đảm trật tự, an toàn giao thông?", a: "Quốc hội.", b: "Các cơ quan hành chính ở trung ương, địa phương, các cơ quan liên ngành, liên bộ.", c: "Các Bộ, ngành.", d: "Tất cả các đáp án trên.", ans: "D" },
+            { id: 80, q: "Đâu là dạng vi phạm hành chính xảy ra trong bảo đảm trật tự, an toàn giao thông là gì?", a: "Vi phạm hành chính.", b: "Vi phạm hình sự.", c: "Vi phạm hợp đồng dân sự.", d: "Cả A và B", ans: "D" },
+            { id: 81, q: "Các dấu hiệu vi phạm hành chính xảy ra trong bảo đảm trật tự, an toàn giao thông là gì?", a: "Tính nguy hiểm cho xã hội.", b: "Tính trái pháp luật về bảo đảm trật tự, an toàn giao thông.", c: "Tính có lỗi.", d: "Tất cả các đáp án trên.", ans: "D" },
+            { id: 82, q: "Đâu là dấu hiệu vi phạm hành chính xảy ra trong bảo đảm trật tự, an toàn giao thông?", a: "Hành vi phóng nhanh, vượt ẩu khi tham gia giao thông.", b: "Tính chủ quan, lỗi là trong tham gia giao thông.", c: "Tính nguy hiểm cho xã hội.", d: "Tất cả các đáp án trên.", ans: "C" },
+            { id: 83, q: "Đâu là nguyên nhân, điều kiện cơ bản dẫn đến vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", a: "Quản lý nhà nước về hoạt động giao thông còn nhiều yếu kém, hạn chế.", b: "Ý thức tự giác chấp hành pháp luật trật tự, an toàn giao thông của người tham gia giao thông còn nhiều hạn chế.", c: "Sự không tương thích giữa các yếu tố cơ bản cấu thành hoạt động giao thông vận tải quốc gia.", d: "Tất cả các đáp án trên.", ans: "D" },
+            { id: 84, q: "Đâu là nguyên nhân, điều kiện cơ bản dẫn đến vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông là gì?", a: "Quản lý nhà nước về hoạt động giao thông có nhiều tiến bộ.", b: "Ý thức tự giác chấp hành pháp luật trật tự, an toàn giao thông của người tham gia giao thông đã được nâng lên.", c: "Sự không tương thích giữa các yếu tố cơ bản cấu thành hoạt động giao thông vận tải quốc gia.", d: "Tất cả các đáp án trên.", ans: "C" },
+            { id: 85, q: "Một trong những nguyên nhân, điều kiện cơ bản dẫn đến vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông là gì?", a: "Sự phối hợp giữa các cơ quan chuyên trách chưa tốt.", b: "Vai trò của đội ngũ cán bộ, chiến sĩ công an giao thông còn hạn chế trong duy trì bảo đảm trật tự, an toàn giao thông.", c: "Ý thức tự giác chấp hành pháp luật trật tự, an toàn giao thông của người tham gia giao thông còn nhiều hạn chế.", d: "Tất cả các đáp án trên đều đúng.", ans: "C" },
+            { id: 86, q: "Công tác thực hiện phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông là nhiệm vụ của chủ thể nào?", a: "Công an nhân dân, Quân đội nhân dân.", b: "Của toàn xã hội.", c: "Quốc hội, Chính phủ và ủy ban nhân dân các cấp.", d: "Nhà nước cùng các ngành, các tổ chức đoàn thể và công dân.", ans: "B" },
+            { id: 87, q: "Vai trò, trách nhiệm chính của Nhà trường trong đấu tranh phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", a: "Kết hợp với các tổ chức, đoàn thể quần chúng phát hiện phòng chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông.", b: "Tăng cường công tác tuyên truyền, phổ biến, giáo dục pháp luật về trật tự, an toàn giao thông cho học sinh, sinh viên.", c: "Kết hợp với lực lượng công an địa phương phát hiện, đấu tranh xử lí vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông.", d: "Chủ động nghiên cứu các chủ trương, biện pháp để tổ chức phòng chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông.", ans: "B" },
+            { id: 88, q: "Nghị định số 168/2024/NĐ-CP ngày 26 tháng 12 năm 2024 quy định phạt tiền từ 8.000.000 đồng đến 10.000.000 đồng đối với người điều khiển xe mô tô, xe gắn máy thực hiện hành vi vi phạm nào sau đây?", a: "Điều khiển xe trên đường mà trong máu hoặc hơi thở có nồng độ cồn vượt quá 80 miligam/100 mililit máu hoặc vượt quá 0,4 miligam/1 lít khí thở.", b: "Điều khiển xe chạy quá tốc độ quy định trên 20 km/h.", c: "Không chấp hành hiệu lệnh của đèn tín hiệu giao thông.", d: "Đi ngược chiều của đường một chiều; đi ngược chiều trên đường có biển “Cấm đi ngược chiều”...", ans: "A" },
+            { id: 89, q: "Nghị định số 168/2024/NĐ-CP ngày 26 tháng 12 năm 2024 quy định phạt tiền từ 6.000.000 đồng đến 8.000.000 đồng đối với người điều khiển xe mô tô, xe gắn máy thực hiện hành vi vi phạm nào sau đây?", a: "Chưa vượt quá 50 miligam/100 mililit máu hoặc chưa vượt quá 0,25 miligam/1 lít khí thở.", b: "Điều khiển xe trên đường mà trong máu hoặc hơi thở có nồng độ cồn vượt quá 50 miligam đến 80 miligam/100 mililit máu hoặc vượt quá 0,25 miligam đến 0,4 miligam/1 lít khí thở.", c: "Điều khiển xe trên đường mà trong máu hoặc hơi thở có nồng độ cồn vượt quá 80 miligam/100 mililit máu hoặc vượt quá 0,4 miligam/1 lít khí thở.", d: "Tất cả các đáp án trên đều đúng.", ans: "B" },
+            { id: 90, q: "Nghị định số 168/2024/NĐ-CP ngày 26 tháng 12 năm 2024 quy định xử phạt vi phạm hành chính về trật tự, an toàn giao thông trên các lĩnh vực nào?", a: "Quy định xử phạt vi phạm hành chính trong lĩnh vực giao thông đường bộ và đường sắt.", b: "Quy định xử phạt vi phạm hành chính trong lĩnh vực giao thông đường bộ.", c: "Quy định xử phạt vi phạm hành chính trong lĩnh vực giao thông đường thủy nội địa.", d: "Cả B và C.", ans: "A" },
+            { id: 91, q: "Theo Nghị định số 168/2024/NĐ-CP ngày 26 tháng 12 năm 2024, người điều khiển xe mô tô, xe gắn máy trên đường mà trong máu hoặc hơi thở có nồng độ cồn nhưng chưa vượt quá 50 miligam/100 mililit máu hoặc chưa vượt quá 0,25 miligam/1 lít khí thở thì bị phạt tiền là bao nhiêu?", a: "2 triệu - 3 triệu đồng.", b: "4 triệu - 5 triệu đồng.", c: "6 triệu - 8 triệu đồng.", d: "8 triệu - 10 triệu đồng.", ans: "A" },
+            { id: 92, q: "Theo Nghị định số 168/2024/NĐ-CP ngày 26 tháng 12 năm 2024, quy định mức phạt từ 800.000 đồng đến 1.000.000 đồng đối với hành vi nào sau đây?", a: "người điều khiển xe chạy quá tốc dộ quy định từ 05km/h đến dưới 10km/h.", b: "Người điều khiển xe chạy quá tốc độ quy định từ 10km/h đến 20km/h.", c: "Người điều khiển xe chạy quá tốc độ quy định trên 20km/h.", d: "Cả A và B.", ans: "B" },
+            { id: 93, q: "Anh (Chị) cho biết một trong những nội dung biện pháp phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", a: "Tuyên truyền, phổ biến, giáo dục pháp luật về bảo đảm trật tự, an toàn giao thông để nâng cao ý thức chấp hành pháp luật trật tự, an toàn giao thông đường sắt cho người dân.", b: "Tuyên truyền, phổ biến, giáo dục pháp luật về bảo đảm trật tự, an toàn giao thông để nâng cao ý thức chấp hành pháp luật về bảo đảm trật tự, an toàn giao thông cho người dân.", c: "Tuyên truyền, phổ biến, giáo dục pháp luật về bảo đảm trật tự, an toàn giao thông để nâng cao ý thức chấp hành pháp luật về bảo đảm trật tự, an toàn giao thông đường bộ cho người dân.", d: "tất cả các đáp án trên", ans: "B" },
+{ id: 94, q: "Anh (Chị) cho biết đâu là những nội dung biện pháp phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", a: "Tham mưu, đề xuất với Nhà nước xây dựng và hoàn thiện hệ thống các văn bản pháp luật phục vụ phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông.", b: "Tuyên truyền, phổ biến, giáo dục pháp luật về bảo đảm trật tự, an toàn giao thông để nâng cao ý thức chấp hành pháp luật về bảo đảm trật tự, an toàn giao thông cho sinh viên", c: "Tổ chức phát động phong trào toàn dân tham gia phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông gắn với vận động thực hiện phong trào “Toàn dân tham gia bảo vệ an ninh Tổ quốc”.", d: "Cả A và C.", ans: "D" },
+{ id: 95, q: "Anh (Chị) cho biết đâu là những nội dung biện pháp phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", a: "Tham mưu, đề xuất với Nhà nước xây dựng và hoàn thiện hệ thống các văn bản pháp luật phục vụ phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông.", b: "Tuyên truyền, phổ biến, giáo dục pháp luật về bảo đảm trật tự, an toàn giao thông để nâng cao ý thức chấp hành pháp luật về bảo đảm trật tự, an toàn giao thông cho người dân", c: "Tổ chức phát động phong trào toàn dân tham gia phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông gắn với vận động thực hiện phong trào “Toàn dân tham gia bảo vệ an ninh Tổ quốc”", d: "Tất cả các đáp án trên.", ans: "D" },
+{ id: 96, q: "Anh (Chị) cho biết đâu là những nội dung biện pháp phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", a: "Tổ chức phát động phong trào toàn dân tham gia phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn xã hội gắn với vận động thực hiện phong trào “Toàn dân tham gia bảo vệ an ninh Tổ quốc”", b: "Tuyên truyền, phổ biến, giáo dục pháp luật về bảo đảm trật tự, an toàn giao thông để nâng cao ý thức chấp hành pháp luật về bảo đảm trật tự, an toàn giao thông cho sinh viên", c: "Tham mưu, đề xuất với Nhà trường xây dựng và hoàn thiện hệ thống các văn bản pháp luật phục vụ phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông.", d: "Tất cả các đáp án trên đều sai.", ans: "D" },
+{ id: 97, q: "Anh (Chị) cho biết trách nhiệm của Nhà trường trong phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", a: "Tăng cường công tác tuyên truyền, phổ biến, giáo dục pháp luật về trật tự, an toàn giao thông đến mọi đối tượng sinh viên, học sinh.", b: "Tăng cường công tác giáo dục, quản lý giáo viên khi hoạt động tham gia giao thông", c: "Phối hợp với lực lượng chức năng tăng cường tuần tra, phát hiện và xử lý nghiêm những hành vi vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông", d: "Quản lí chặt chẽ phương tiện giao thông của giáo viên, sinh viên, học sinh", ans: "A" },
+{ id: 98, q: "Anh (Chị) cho biết trách nhiệm của sinh viên trong phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", a: "Tuyên truyền phổ biến pháp luật về phòng chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông cho mọi người.", b: "Phối hợp với lực lượng chức năng tăng cường tuần tra, phát hiện và xử lý nghiêm những hành vi vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông", c: "Chấp hành nghiêm chỉnh những nội quy, quy định của Nhà trường trong đảm bảo trật tự, an toàn giao thông", d: "Cả đáp án A và C.", ans: "D" },
+{ id: 99, q: "Anh (Chị) cho biết trách nhiệm của sinh viên trong phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", a: "Tuyên truyền phổ biến pháp luật về phòng chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông cho học sinh.", b: "Phối hợp với lực lượng chức năng tăng cường tuần tra, phát hiện và xử lý nghiêm những hành vi vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông", c: "Trực tiếp tham gia các hoạt động phòng ngừa vi phạm pháp luật về đảm bảo trật tự, an toàn giao thông, tham gia vào các tổ chức thanh niên xung kích", d: "Cả đáp án A và C.", ans: "C" },
+{ id: 100, q: "Anh (Chị) cho biết trách nhiệm của sinh viên trong phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", a: "Khi có vụ việc vi phạm trật tự an toàn giao thông đối với sinh viên của Nhà trường phải kịp thời phát hiện và cung cấp thông tin có liên quan cho lãnh đạo Nhà trường và cho cơ quan chức năng", b: "Tuyên truyền phổ biến biện pháp pháp luật phòng chống vi phạm pháp luật về đảm bảo trật tự, an toàn giao thông cho học sinh.", c: "Tham mưu, đề xuất với Nhà trường xây dựng và hoàn thiện hệ thống các văn bản pháp luật phục vụ phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông.", d: "Cả B và C đều đúng.", ans: "A" },
+{ id: 101, q: "Anh/chị cho biết chủ thể của tội phạm là ai?", a: "Người có năng lực trách nhiệm hình sự", b: "Người có năng lực trách nhiệm hình sự và đạt độ tuổi do Bộ luật hình sự quy định.", c: "Pháp nhân thương mại", d: "Cả A và C", ans: "D" },
+{ id: 102, q: "Anh/chị cho biết có mấy yếu tố để cấu thành tội phạm?", a: "2 yếu tố.", b: "3 yếu tố.", c: "4 yếu tố.", d: "5 yếu tố.", ans: "C" },
+{ id: 103, q: "Anh/chị cho biết chủ thể của tội phạm xâm phạm danh dự, nhân phẩm của con người là ai?", a: "Người có năng lực trách nhiệm hình sự.", b: "Là pháp nhân thương mại", c: "Người có năng lực trách nhiệm hình sự và đạt độ tuổi nhất định", d: "Người có năng lực trách nhiệm hình sự và pháp nhân thương mại", ans: "D" },
+{ id: 104, q: "Anh/chị cho biết mặt chủ quan của tội phạm xâm phạm danh dự, nhân phẩm của con người được thực hiện như thế nào?", a: "Phần lớn các tội phạm được thực hiện với lỗi cố ý.", b: "Phần lớn các tội phạm được thực hiện hiện với lỗi cố ý", c: "Phần lớn các tội phạm được thực hiện hiện với lỗi cố ý trực tiếp", d: "Phần lớn các tội phạm được thực hiện một cách gián tiếp", ans: "C" },
+{ id: 105, q: "Anh/chị cho biết tội phạm xâm phạm danh dự, nhân phẩm của con người được chia thành mấy nhóm chính?", a: "3 nhóm.", b: "4 nhóm.", c: "5 nhóm.", d: "6 nhóm.", ans: "B" },
+{ id: 106, q: "Anh/chị cho biết phòng ngừa tội phạm được thực hiện theo hướng nào?", a: "Phát hiện, khắc phục, hạn chế và đi đến thủ tiêu các hiện tượng xã hội tiêu cực", b: "hạn chế đến mức thấp nhất hậu quả, tác hại khi tội phạm xảy ra", c: "Các cơ quan chức năng phải phối hợp nhịp nhàng", d: "Cả A và B", ans: "D" },
+{ id: 107, q: "Anh/chị cho biết có mấy biện pháp phòng ngừa tội phạm xâm phạm danh dự, nhân phẩm của người khác?", a: "2 biện pháp.", b: "3 biện pháp.", c: "4 biện pháp.", d: "5 biện pháp.", ans: "C" },
+{ id: 108, q: "Anh/chị cho biết có mấy nguyên tắc trong phòng ngừa tội phạm xâm phạm danh dự, nhân phẩm người khác?", a: "Có 3 nguyên tắc.", b: "Có 4 nguyên tắc.", c: "Có 5 nguyên tắc.", d: "Có 6 nguyên tắc.", ans: "D" },
+{ id: 109, q: "Anh/chị cho biết chủ thể trong hoạt động phòng ngừa tội phạm xâm phạm danh dự, nhân phẩm của người khác là ai?", a: "Quốc hội, hội dồng nhân dân các cấp", b: "Chính phủ, ủy ban nhân dân các cấp.", c: "Các cơ quan bảo vệ pháp luật và công dân.", d: "Cả A, B và C.", ans: "D" },
+{ id: 110, q: "Anh/chị cho biết có mấy nội dung hoạt động phòng ngừa tội phạm xâm phạm danh dự, nhân phẩm người khác?", a: "Có 2 nội dung.", b: "Có 3 nội dung.", c: "Có 4 nội dung.", d: "Có 5 nội dung.", ans: "A" },
+{ id: 111, q: "Anh/chị cho biết: Điều 141 bộ luật hình sự năm 2015 (sửa đổi bổ sung năm 2017) quy định về tội hiếp dâm có khung hình phạt nhẹ nhất là bao nhiêu?", a: "Bị phạt tù từ 02 năm đến 07 năm.", b: "Bị phạt tù từ 02 năm đến 8 năm.", c: "Bị phạt tù từ 03 năm đến 7 năm.", d: "Bị phạt tù từ 02 đến 8 năm", ans: "A" },
+{ id: 112, q: "Anh/chị cho biết: Điều 142 bộ luật hình sự năm 2015 (sửa đổi bổ sung năm 2017) quy định về tội hiếp dâm người dưới 16 tuổi có khung hình phạt nhẹ nhất là bao nhiêu?", a: "Bị phạt tù từ 02 năm đến 7 năm.", b: "Bị phạt tù từ 02 năm đến 9 năm.", c: "Bị phạt tù từ 2 năm đến 12 năm.", d: "Bị phạt tù từ 07 năm đến 15 năm.", ans: "D" },
+{ id: 113, q: "Anh/chị cho biết: Điều 143 bộ luật hình sự năm 2015 (sửa đổi bổ sung năm 2017) quy định về tội cưỡng dâm có khung hình phạt nhẹ nhất là bao nhiêu?", a: "Bị phạt tù từ 01 năm đến 05 năm.", b: "Bị phạt tù từ 02 năm đến 05 năm.", c: "Bị phạt tù từ 01 năm đến 04 năm.", d: "Bị phạt tù từ 02 năm đến 04 năm", ans: "A" },
+{ id: 114, q: "Anh/chị cho biết: Điều 145 bộ luật hình sự năm 2015 (sửa đổi bổ sung năm 2017) quy định về tội giao cấu hoặc thực hiện hành vi quan hệ tình dục khác với người từ đủ 13 tuổi đến dưới 16 tuổi có khung hình phạt nhẹ nhất là bao nhiêu?", a: "Bị phạt tù từ 01 năm đến 05 năm.", b: "Bị phạt tù từ 02 năm đến 05 năm.", c: "Bị phạt tù từ 01 năm đến 04 năm.", d: "Bị phạt tù từ 02 năm đến 04 năm.", ans: "A" },
+{ id: 115, q: "Anh/chị cho biết: Điều 155 bộ luật hình sự năm 2015 (sửa đổi bổ sung năm 2017) quy định về tội làm nhục người khác có khung hình phạt nhẹ nhất là bao nhiêu?", a: "Bị phạt cảnh cáo, phạt tiền từ 10.000.000 đồng đến 30.000.000 đồng hoặc phạt cải tạo không giam giữ đến 03 năm.", b: "Bị phạt tù từ 02 tháng đến 05 năm.", c: "Bị phạt từ từ 02 đến 04 năm", d: "Bị phạt tù từ 01 năm đến 04 năm.", ans: "A" },
+            { id: 116, q: "Điều 156 bộ luật hình sự năm 2015 (sửa đổi bổ sung năm 2017) quy định về tội vu khống người khác có khung hình phạt nhẹ nhất là bao nhiêu?", a: "Bị phạt tiền từ 10.000.000 đồng đến 50.000.000 đồng, phạt cải tạo không giam giữ đến 02 năm hoặc phạt tù từ 03 tháng đến 01 năm.", b: "Bị phạt tù từ 01 năm đến 03 năm.", c: "Bị phạt tù từ 01 năm đến 04 năm", d: "Bị phạt tù từ 02 năm đến 04 năm", ans: "A" },
+            { id: 117, q: "Tổ chức hoạt động phòng ngừa tội phạm nào ta cần tuân thủ theo những nguyên tắc nào?", a: "Nguyên tắc pháp chế.", b: "Nguyên tắc suy đoán", c: "Nguyên tắc công bằng", d: "nguyên tắc đạo đức", ans: "A" },
+            { id: 118, q: "Khi tổ chức hoạt động phòng ngừa tội phạm nào ta cần tuân thủ theo những nguyên tắc nào?", a: "Nguyên tắc suy đoán.", b: "Nguyên tắc dân chủ xã hội chủ nghĩa", c: "Nguyên tắc công bằng", d: "Nguyên Tắc đạo đức", ans: "B" },
+            { id: 119, q: "Khi tổ chức hoạt động phòng ngừa tội phạm nào ta cần tuân thủ theo những nguyên tắc nào?", a: "Nguyên tắc suy đoán", b: "Nguyên tắc công bằng", c: "Nguyên tắc nhân đạo.", d: "Nguyên tắc đạo đức", ans: "C" },
+            { id: 120, q: "Khi tổ chức hoạt động phòng ngừa tội phạm nào ta cần tuân thủ theo những nguyên tắc nào?", a: "Nguyên tắc suy đoán", b: "Nguyên tắc công bằng.", c: "Nguyên tắc đạo đức.", d: "Nguyên tắc Khoa Học và tiến bộ", ans: "D" },
+            { id: 121, q: "Có mấy nguyên nhân chính dẫn đến tình trạng phạm tội danh dự, nhân phẩm của người khác?", a: "Có 6 nguyên nhân.", b: "Có 7 nguyên nhân.", c: "Có 8 nguyên nhân.", d: "Có 9 nguyên nhân.", ans: "D" },
+            { id: 122, q: "Tình trạng phạm tội danh dự, nhân phẩm của người khác được xuất phát từ những nguyên nhân nào sau đây?", a: "Sự tác động bởi sự phát triển của khoa học.", b: "Sự tác động bởi mặt trái của nền kinh tế thị trường", c: "Sự hiếu thắng, tò mò của tuổi trẻ", d: "Sự thiếu quan tâm của gia đinh", ans: "B" },
+            { id: 123, q: "Tình trạng phạm tội danh dự, nhân phẩm của người khác được xuất phát từ những nguyên nhân nào sau đây?", a: "Sự tác động bởi sự phát triển của khoa học.", b: "Sự tác động bởi lối sống ích kỷ", c: "Sự ảnh hưởng của tội phạm và TNXH của các quốc gia khác", d: "Sự thiếu quan tâm của gia đình", ans: "C" },
+            { id: 124, q: "Tình trạng phạm tội danh dự, nhân phẩm của người khác được xuất phát từ những nguyên nhân nào sau đây?", a: "Sự thiếu sót trong mặt giáo dục đạo đức, lối sống …….", b: "Sự tác động bởi lối sống ích kỷ", c: "Sự ảnh hưởng của tội phạm và TNXH của các quốc gia khác", d: "Sự thiếu quan tâm của gia đinh.", ans: "C" },
+            { id: 125, q: "Tình trạng phạm tội danh dự, nhân phẩm của người khác được xuất phát từ những nguyên nhân nào sau đây?", a: "Công tác của ngành công an còn lỏng lẻo", b: "Công tác giáo dục của Nhà trường còn ít", c: "Công tác quản lí nhà nước Nhà nước về an ninh trật tự còn bộc lộ nhiều sơ hở", d: "Công tác dạy dỗ của gia đình thiếu sự quan tâm", ans: "C" },
+            { id: 126, q: "Tình trạng phạm tội danh dự, nhân phẩm của người khác được xuất phát từ những nguyên nhân nào sau đây?", a: "Phong trào đấu tranh chống tội phạm của quần chúng chưa mạnh mẽ.", b: "Công tác đấu tranh chống tội phạm của các cơ quan chức năng còn bộc lộ nhiều yếu kém.", c: "Hệ thống pháp luật chưa hoàn thiện.", d: "Cả A, B và C.", ans: "D" },
+            { id: 127, q: "An toàn thông tin là gì?", a: "An toàn thông tin bảo đảm cho các hoạt động của các cơ sở hạ tầng thông tin...", b: "An toàn thông tin là an toàn kỹ thuật cho các hoạt động của các cơ sở hạ tầng thông tin, trong đó bao gồm an toàn phần cứng và phần mềm theo các tiêu chuẩn kỹ thuật do Nhà nước ban hành; duy trì các tính chất bí mật, toàn vẹn, sẵn sàng của thông tin trong lưu trữ, xử lý và truyền dẫn trên mạng.", c: "An toàn thông tin là an toàn kỹ thuật cho các hoạt động của các cơ sở hạ tầng thông tin, trong đó bao gồm toàn phần cứng và phần mềm...", d: "An toàn Thông tin là an toàn kỹ thuật cho các hoạt động của các cơ sở hạ tầng thông tin, duy trì các tính chất bí mật...", ans: "B" },
+            { id: 128, q: "An ninh mạng là gì?", a: "Là phòng ngừa và bảo vệ hệ thống thông tin trên mạng tránh bị truy nhập, sử dụng...", b: "Là sự bảo vệ thông tin, hệ thống thông tin trên mạng tránh bị truy nhập, sử dụng, tiết lộ, gián đoạn...", c: "Là sự bảo vệ thông tin, hệ thống thông tin trên mạng tránh bị truy nhập, sử dụng, tiết lộ, gián đoạn, sửa đổi hoặc phá hoại trái phép nhằm bảo đảm tính nguyên vẹn, tính bảo mật và tính khả dụng của thông tin", d: "Là sự bảo vệ thông tin mạng tránh bị truy nhập, sử dụng, tiết lộ, gián đoạn, sửa đổi hoặc phá hoại trái phép nhằm đảm bảo tnhs nguyên vẹn, tính bảo mật và tính khả dụng của thông tin.", ans: "C" },
+            { id: 129, q: "Tội phạm sử dụng công nghệ cao là gì?", a: "Là loại tội phạm sử dụng những thành tựu mới của khoa học – kỹ thuật và công nghệ hiện đại làm công cụ, phương tiện để thực hiện hành vi phạm tội một cách cố ý hoặc gây nguy hiểm cho xã hội", b: "Là loại tội phạm sử dụng những thành tựu mới của khoa học – kỹ thuật và công nghệ hiện đại làm công cụ, phương tiện để thực hiện hành vi phạm tội", c: "Là loại tội phạm sử dụng những thành tựu mới của công nghệ hiện đại làm công cụ...", d: "Là loại tội phạm sử dụng những thành tựu mới của khoa học – kỹ thuật và công nghệ hiện đại...", ans: "A" },
+            { id: 130, q: "Chủ thể tội phạm sử dụng công nghệ cao là người như thế nào?", a: "Là người có trình độ học vấn, chuyên môn cao.", b: "Là người có thủ đoạn rất tinh vi", c: "Hành động của họ rất khó phát hiện", d: "Tất cả các đáp án trên", ans: "D" },
+            { id: 131, q: "Thực trạng an toàn thông tin ở Việt Nam như thế nào?", a: "Tình hình an toàn an ninh mạng tiếp tục diễn biến phức tạp, tồn tại nhiều cơ sở gây nguy cơ bị tấn công", b: "An toàn thông tin mạng diễn biến phức tạp ảnh hưởng an ninh quốc gia.", c: "Tình hình an toàn an ninh mạng tiếp tục diễn biến phức tạp, tồn tại nhiều cơ sở gây nguy cơ bị tấn công, phá hoại hạ tầng mạng thông tin, ảnh hướng tới an ninh quốc gia.", d: "Tình hình an toàn an ninh mạng tiếp tục diễn biến phức tạp, ảnh hướng tới an ninh quốc gia.", ans: "C" },
+            { id: 132, q: "Thuật ngữ SPAM xuất hiện năm nào?", a: "1968", b: "1978", c: "1980", d: "1987", ans: "B" },
+            { id: 133, q: "Các đối tượng đã sử dụng hình thức gì để tạo ra tin giả?", a: "Giả hình", b: "Giả tiếng", c: "Giả video", d: "Cả 3 phương án trên.", ans: "D" },
+            { id: 134, q: "Bộ Luật hình sự được sửa đổi, bổ sung và có hiệu lực thi hành ngày tháng năm nào?", a: "Bộ luật hình sự sửa đổi được Quốc hội thông qua ngày 20/6/2016 và có hiệu lực thi hành từ ngày 01/01/2017.", b: "Bộ luật hình sự sửa đổi được Quốc hội thông qua ngày 20/6/2017 và có hiệu lực thi hành từ ngày 01/01/2018.", c: "Bộ luật hình sự sửa đổi được Quốc hội thông qua ngày 20/11/2017 và có hiệu lực thi hành từ ngày 01/07/2018.", d: "Bộ luật hình sự sửa đổi được Quốc hội thông qua ngày 20/6/2018 và có hiệu lực thi hành từ ngày 01/01/2019", ans: "B" },
+            { id: 135, q: "Bộ Luật hình sự có mấy chương và bao nhiêu điều?", a: "Bộ luật hình sự có 26 chương và 426 điều.", b: "Bộ luật hình sự có 26 chương và 462 điều.", c: "Bộ luật hình sự có 27 chương và 426 điều.", d: "Bộ luật hình sự có 27 chương và 462 điều.", ans: "A" },
+            { id: 136, q: "Mục 2, Chương XXI, Bộ Luật Hình sự quy định tội phạm trong lĩnh vực công nghệ thông tin, mạng viễn thông có mấy điều?", a: "Có 8 điều.", b: "Có 9 điều.", c: "Có 10 điều.", d: "Có 11 điều.", ans: "C" },
+            { id: 137, q: "Luật An toàn thông tin năm 2015 có bao nhiêu chương và bao nhiêu điều?", a: "Luật An toàn thông tin năm 2015 có 8 chương và 56 điều.", b: "Luật An toàn thông tin năm 2015 có 9 chương và 54 điều.", c: "Luật An toàn thông tin năm 2015 có 9 chương và 56 điều.", d: "Luật An toàn thông tin năm 2015 có 8 chương và 54 điều.", ans: "D" },
+            { id: 138, q: "Luật an ninh mạng năm 2018 có bao nhiêu chương?", a: "6 chương.", b: "7 chương.", c: "8 chương.", d: "9 chương.", ans: "B" },
+            { id: 139, q: "Luật an ninh mạng năm 2018 có bao nhiêu điều?", a: "33 điều.", b: "37điều.", c: "40 điều.", d: "43 điều.", ans: "D" },
+            { id: 140, q: "Có bao nhiêu biện pháp phòng, chống vi phạm pháp luật trên không gian mạng?", a: "Có 3 biện pháp", b: "Có 4 biện pháp", c: "Có 5 biện pháp", d: "Có 6 biện pháp", ans: "C" },
+            { id: 141, q: "Cơ quan chuyên trách an ninh mạng là cơ quan nào?", a: "Cục An ninh mạng và phòng, chống tội phạm sử dụng công nghệ cao, Bộ Công an.", b: "Bộ Tư lệnh Tác chiến không gian mạng, Bộ Quốc phòng.", c: "Lực lượng bảo vệ an ninh mạng tại bộ, ngành, UBND tỉnh...", d: "Cả 3 phương án trên", ans: "D" },
+            { id: 142, q: "Nội dung biện pháp thứ nhất phòng, chống vi phạm pháp luật trên không gian mạng?", a: "Giáo dục nâng cao nhận thức về bảo vệ chủ quyền quốc gia, các lợi ích và sự nguy hại đến từ không gian mạng.", b: "Giáo dục nâng cao nhận thức về các lợi ích và sự nguy hại đến từ không gian mạng.", c: "Giáo dục nâng cao nhận thức về bảo vệ chủ quyền quốc gia trên không gian mạng.", d: "Nâng cao nhận thức về các lợi ích và sự nguy hại đến từ không gian mạng.", ans: "A" },
+            { id: 143, q: "Đâu là thủ đoạn mà các đối tượng xấu sử dụng để chiếm quyền giám sát Camera IP?", a: "Tấn công trực tiếp vào thiết bị Camera bằng cách Quét (Scan) IP và Port...", b: "Hacker sử dụng một phần mềm giả diện cài trên Camera quan sát...", c: "Cả 2 đều đúng.", d: "Cả 2 đều sai.", ans: "C" },
+            { id: 144, q: "Đâu là quan niệm về lãnh thổ, chủ quyền, biên giới của một quốc gia?", a: "Là đất liền, hải đảo, vùng biển và vùng trời.", b: "Là lãnh thổ không gian mạng, chủ quyền không gian mạng.", c: "Là đất liền, hải đảo, vùng biển và vùng trời, lãnh thổ không gian mạng, chủ quyền không gian mạng.", d: "Tất cả đều sai.", ans: "C" },
+            { id: 145, q: "Thế nào là lãnh thổ không gian mạng?", a: "Là một bộ phận hợp thành lãnh thổ quốc gia.", b: "Là nơi xác định biên giới mạng.", c: "Là nơi thực thi chủ quyền quốc gia trên không gian mạng.", d: "Cả 3 phương án trên", ans: "D" },
+            { id: 146, q: "Anh (Chị) cho biết đâu là hình thức, thủ đoạn được các đối tượng sử dụng để chiếm đoạt mạng xã hội?", a: "Sử dụng Trojan, Keylog.", b: "Tạo tin giả.", c: "Sử dụng công nghệ TTP (công cụ chuyển văn bản thành tiếng nói - text to speech) để tạo ra các cuộc gọi tự động.", d: "Cắt ghép tạo hình ảnh người giả y như thật để chiếm đoạt tài khoản mạng xã hội.", ans: "A" },
+            { id: 147, q: "Anh (Chị) cho biết Luật An ninh mạng năm 2018 được xây dựng nhằm mục đích gì?", a: "Nhằm bảo vệ người dùng hợp pháp trên không gian mạng.", b: "Phòng ngừa, đấu tranh, làm thất bại hoạt động sử dụng không gian mạng xâm phạm an ninh quốc gia, chống Nhà nước.", c: "Phòng ngừa, ngăn chặn, ứng phó, khắc phục hậu quả của các đợt tấn công mạng, khủng báo mạng và phòng, chống nguy cơ chiến tranh mạng.", d: "Tất cả các phương án trên.", ans: "D" },
+{ id: 148, q: "Anh (Chị) cho biết đâu là nội dung biện pháp thứ 2 trong phòng chống vi phạm pháp luật trên không gian mạng?", a: "Tuyên truyền, phổ biến, giáo dục các quy định của pháp luật về quản lý không gian mạng.", b: "Giáo dục cho mọi người về các hành vi vi phạm trên không gian mạng.", c: "Phòng ngừa, ngăn chặn, ứng phó, khắc phục hậu quả của các đợt tấn công mạng.", d: "Giáo dục nâng cao nhận thức về bảo vệ chủ quyền quốc gia trên không gian mạng.", ans: "A" },
+{ id: 149, q: "Anh (Chị) cho biết đâu là nội dung biện pháp thứ 3 trong phòng chống vi phạm pháp luật trên không gian mạng?", a: "Giáo dục nâng cao nhận thức về bảo vệ chủ quyền quốc gia, các lợi ích và sự nguy hại từ mạng đến từ không gian mạng.", b: "Tuyên truyền, phổ biến, giáo dục các quy định của pháp luật về quản lý không gian mạng.", c: "Bồi dưỡng kỹ năng nhận diện các âm mưu, thủ đoạn tấn công mạng và các hình thái phát sinh trên không gian mạng.", d: "Nâng cao ý thức phòng tránh, tự vệ và sử dụng các biện pháp kỹ thuật để khắc phục hậu quả trong trường hợp bị tấn công trên không giang mạng.", ans: "C" },
+{ id: 150, q: "Anh (Chị) cho biết đâu là nội dung biện pháp thứ 4 trong phòng chống vi phạm pháp luật trên không gian mạng?", a: "Giáo dục nâng cao nhận thức về bảo vệ chủ quyền quốc gia, các lợi ích và sự nguy hại từ mạng đến từ không gian mạng.", b: "Tuyên truyền, phổ biến, giáo dục các quy định của pháp luật về quản lý không gian mạng.", c: "Bồi dưỡng kỹ năng nhận diện các âm mưu, thủ đoạn tấn công mạng và các hình thái phát sinh trên không gian mạng.", d: "Nâng cao ý thức phòng tránh, tự vệ và sử dụng các biện pháp kỹ thuật để khắc phục hậu quả trong trường hợp bị tấn công trên không giang mạng.", ans: "D" },
+{ id: 151, q: "Anh (Chị) cho biết trách nhiệm của sinh viên trong phòng chống vi phạm pháp luật trên không gian mạng?", a: "Nhận thức đúng và quán triệt sâu sắc các quy định pháp luật Nhà nước và vấn đề liên quan an ninh mạng.", b: "Tích cực tuyên truyền, giáo dục nâng cao nhận thức, trách nhiệm cho mọi người về đấu tranh phòng, chống trên không gian mạng", c: "Chủ động phát hiện và giải quyết tốt những vấn đề nảy sinh; kiên quyết chủ động trong phát hiện, ngăn chặn, đấu tranh phòng chống vi phạm pháp luật trên không gian mạng", d: "Cả 3 đều đúng.", ans: "D"},
+{ id: 152, q: "Anh (Chị) cho biết thế nào là an ninh phi truyền thống?", a: "Là an ninh do những yếu tố chính trị gây ra.", b: "Là an ninh do những yếu tố quân sự gây ra.", c: "Là an ninh do những yếu tố vừa chính trị vừa quân sự gây ra.", d: "Là an ninh do những yếu tố phi chính trị, phi quân sự gây ra.", ans: "D"},
+{ id: 153, q: "An ninh phi truyền thống có thể hiểu là một loại?", a: "An ninh trong quốc gia.", b: "An ninh ngoài quốc gia.", c: "An ninh xuyên quốc gia.", d: "An toàn trong hội nhập", ans: "C"},
+{ id: 154, q: "Anh (Chị) cho biết an ninh phi truyền thống xuất hiện từ khi nào?", a: "Sau chiến tranh thế giới thứ nhất.", b: "Sau chiến tranh thế giới thứ hai.", c: "Sau chiến tranh giải phóng dân tộc ở Việt Nam năm 1975.", d: "Xuất hiện trong vài thập niên gần đây.", ans: "D"},
+{ id: 155, q: "Một trong các bối cảnh nảy sinh của an ninh phi truyền thống?", a: "Khoa học và công nghệ phát triển.", b: "Khoa học và công nghệ chưa phát triển", c: "Khoa học và công nghệ phát triển ở một số quốc gia phát triển.", d: "Khoa học và công nghệ phát triển ở các nước tư bản.", ans: "A"},
+{ id: 156, q: "Một trong các đặc điểm của an ninh phi truyền thống?", a: "Các mối đe dọa an ninh phi truyền thống gồm hai loại có bạo lực và phi bạo lực.", b: "Các mối đe dọa an ninh phi truyền thống chỉ có bạo lực.", c: "Các mối đe dọa an ninh phi truyền thống chỉ có phi bạo lực.", d: "Các mối đe dọa an ninh phi truyền thống không hình thành bạo lực và phi bạo lực", ans: "A"},
+{ id: 157, q: "Một trong các đặc điểm của an ninh phi truyền thống?", a: "Các mối đe dọa an ninh phi truyền thống có quan hệ, tác động, ảnh hưởng lẫn nhau với các mối đe dọa an ninh truyền thống.", b: "Các mối đe dọa an ninh phi truyền thống có quan hệ, tác động, ảnh hưởng lẫn nhâu với các mối đe dọa an ninh khu vực.", c: "Các mối đe dọa an ninh phi truyền thống có quan hệ, tác động, ảnh hưởng lãn nhau với các mối đe dọa an ninh quốc tế.", d: "Các mối đe dọa an ninh phi truyền thống có quan hệ, tác động, ảnh hưởng lẫn nhau với các mối đe dọa an ninh quốc phòng.", ans: "A" },
+{ id: 158, q: "Mối quan hệ giữa an ninh truyền thống và an ninh phi truyền thống là gì?", a: "An ninh truyền thống có thể chuyển hóa thành an ninh phi truyền thống.", b: "An ninh phi truyền thống có thể chuyển hóa thành an ninh truyền thống.", c: "An ninh phi truyền thống và an ninh truyền thống có thể chuyển hóa lẫn nhau.", d: "An ninh truyền thống và an ninh phi truyền thống không thể chuyển hóa lẫn nhau.", ans: "C" },
+{ id: 159, q: "Anh (Chị) cho biết văn kiện đại hội lần thứ mấy của Đảng đưa ra khái niệm an ninh phi truyền thống?", a: "Văn kiện đại hội lần thứ X của Đảng.", b: "Văn kiện đại hội lần thứ XI của Đảng.", c: "Văn kiện đại hội lần thứ XII của Đảng.", d: "Văn kiện đại hội lần thứ XIII của Đảng.", ans: "B" },
+{ id: 160, q: "Anh (Chị) cho biết an ninh phi truyền thống đe dọa đến ai?", a: "Đe dọa trực tiếp đến sinh mệnh và đời sống của công dân các nước trên thế giới.", b: "Đe dọa đến tổ chức nhân quyền thế giới.", c: "Đe dọa đến tổ chức phi chính phủ.", d: "Đe dọa đến tổ chức văn hóa, khoa học, giáo dục của Liên Hiệp Quốc.", ans: "A" },
+{ id: 161, q: ": Anh (Chị) cho biết một trong các nội dung của an ninh phi truyền thống là gì.?", a: " Phân hóa giàu nghèo ngày càng gia tăng.", b: " Cạn kiệt tài nguyên, ô nhiễm môi trường.", c: " Xuất hiện các loại tệ nạn và tội phạm xã hội.", d: " Gây ra những cuộc khủng hoảng kinh tế - xã hội.", ans: "B" },
+{ id: 162, q: "Anh (Chị) cho biết đâu không phải là vấn đề được đề cập an ninh phi truyền thống?", a: "Chiến tranh công nghệ cao", b: "Biến đổi khí hậu, thảm họa thiên tai.", c: "Cạn kiệt tài nguyên.", d: "Ô nhiễm môi trường, dịch bệnh.", ans: "A" },
+{ id: 163, q: "Anh (Chị) cho biết quá trình toàn cầu hoá ảnh hướng đến an ninh phi truyền thống như thế nào?", a: "Ngày càng thu hẹp hơn.", b: "Ngày càng kiểm soát tốt hơn.", c: "Ngày càng phức tạp hơn.", d: "Ngày càng đậm nét hơn.", ans: "D" },
+{ id: 164, q: "Anh (Chị) cho biết “tàn phá rừng diễn ra ở nhiều địa phương” là mối đe doạ an ninh phi truyền thống nào?", a: "Mối đe dọa từ an ninh kinh tế.", b: "Mối đe dọa từ an ninh xã hội.", c: "Mối đe dọa từ an ninh mới từ biến đổi khí hậu.", d: "Mối đe dọa từ an ninh môi trường", ans: "D" },
+{ id: 165, q: "Anh (Chị) cho biết để giải quyết các vấn đề của an ninh phi truyền thống là nhiệm vụ của ai?", a: "Của các nước công nghiệp phát triển.", b: "Của toàn cầu.", c: "Của lực lượng gìn giữ hòa bình thế giới.", d: "Của các nước kém phát triển.", ans: "B" },
+{ id: 166, q: "Anh (Chị) cho biết an ninh phi truyền thống được biểu hiện ở những phương diện nào?", a: "Phương diện có tính chất bạo lực.", b: "Phương diện có tính chất phi bạo lực.", c: "Phương diện có tính chất bạo lực và phi bạo lực.", d: "Tất cả các câu trên đều sai.", ans: "C" },
+{ id: 167, q: "Anh (Chị) cho biết đâu là ảnh hưởng của an ninh phi truyền thống ở Việt Nam là gì?", a: "Tác động đến độc lập, chủ quyền và an ninh quốc gia. ", b: "Ảnh hưởng đến thể chế chính trị.", c: "Tác động đến việc giữ gìn và phát huy bản sắc văn hóa dân tộc.", d: "Tất cả các câu đều đúng.", ans: "D" },
+{ id: 168, q: "Anh (Chị) cho biết một trong những thách thức của an ninh phi truyền thống trong sự nghiệp xây dựng và bảo vệ Tổ quốc ở nước ta hiện nay là gì?", a: "Làm suy giảm sức mạnh quốc phòng của đất nước.", b: "Gây mất ổn định của quốc gia.", c: "Tác động hình thành nguy cơ xung đột và chiến tranh.", d: "Tất cả các câu đều đúng.", ans: "D" },
+{ id: 169, q: "Anh (Chị) cho biết một trong những thách thức của an ninh phi truyền thống đối với lĩnh vực quốc phòng, an ninh là gì?", a: "Đe dọa đến an ninh chính trị đất nước.", b: "Đe dọa trực tiếp đến quốc phòng, an ninh.", c: "Cản trở đến xây dựng nền quốc phòng toàn dân.", d: "Cản trở đến quá trình xây dựng quân đội trong tình hình mới.", ans: "A" },
+{ id: 170, q: "Anh (Chị) cho biết an ninh phi truyền thống thường đe doạ đến những quốc gia nào trên thế giới ?", a: "Các nước nghèo kém phát triển.", b: "Các nước đang phát triển.", c: "Các nước phát triển.", d: "Tất cả các quốc gia.", ans: "D" },
+{ id: 171, q: "Anh (Chị) cho biết cơ quan chức năng đã đề ra mấy giải pháp đấu tranh, phòng ngừa và ứng phó các mối đe dọa an ninh phi truyền thống ở nước ta hiện nay?", a: "3 giải pháp", b: "4 giải pháp", c: "5 giải pháp", d: "6 giải pháp", ans: "C" },
+{ id: 172, q: "Anh (chị) cho biết để chủ động, tích cực phòng ngừa, ứng phó với các mối đe dọa an ninh phi truyền thống chúng ta phải làm gì?", a: "Tích cực đầu tư phát triển bền vững, chăm lo bảo vệ môi trường?.", b: "Phân loại từng lĩnh vực an ninh phi truyền thống. ", c: "Hoàn thiện hệ thống thể chế quản trị an ninh phi truyền thống.", d: "Tất cả đều đúng.", ans: "D" },
+{ id: 173, q: "Anh (chị) cho biết quá trình mở rộng và tăng cường khả năng hợp tác quốc tế trong phòng ngừa, kiểm soát và ứng phó với các mối đe dọa an ninh phi truyền thống chúng ta dựa trên cơ chế nào?", a: "Đối bên cùng có lợi.", b: "Đối bên cùng tồn tại.", c: "Song phương, đa phương, đa dạng và linh hoạt.", d: "Đối bên cùng phát triển.", ans: "C" },
+{ id: 174, q: "Một trong các giải pháp ứng phó với các mối đe dọa an ninh phi truyền thống ở Việt Nam là gì?", a: "Huy động nguồn lực Nhà nước để ứng phó các mối đe dọa an ninh phi truyền thống.", b: ". Huy động nguồn lực xã hội hóa để ứng phó các mối đe dọa an ninh phi truyền thống. ", c: "Huy động nguồn lực nước ngoài để ứng phó các mối đe dọa an ninh phi truyền thống.", d: "Huy động nguồn lực tài chính bằng nhiều kênh khác nhau ứng phó các mối đe dọa an ninh phi truyền thống.", ans: "D" },
+{ id: 175, q: "Anh (chị) cho biết ảnh hưởng của an ninh phi truyền thống đến môi trường sinh thái là gì? ", a: " Cạn kiệt tài nguyên, khan hiếm nguồn nước sạch. ", b: "Biến đổi khí hậu, nước biển dâng. ", c: " Ô nhiễm nguồn nước, ô nhiễm không khí .", d: " Tất cả đều đúng. ", ans: "D" },            
+{ id: 176, q: "Một trong các giải pháp ứng phó với các mối đe dọa an ninh phi truyền thống ở Việt Nam là gì?", a: "Nâng cao nhận thức của cả hệ thống chính trị và của toàn dân về các mối đe dọa an ninh phi truyền thống.", b: "Nâng cao nhận thức của cả hệ thống chính trị về các mối đe dọa an ninh phi truyền thống và an ninh phi truyền thống.", c: "Nâng cao nhận thức của cả hệ thống chính trị về các mối đe dọa an ninh phi truyền thống.", d: "Nâng cao nhận thức của cả toàn quân về các mối đe dọa an ninh phi truyền thống.", ans: "A" },
+{ id: 177, q: "Anh (chị) cho biết vùng Tây Nam Bộ hiện nay có vai trò vị trí chiến lược quan trọng trên những mặt nào?", a: "Kinh tế, quốc phòng, an ninh và đối ngoại", b: "Chính trị, kinh tế", c: "Quốc phòng, an ninh và đối ngoại", d: "Chính trị, kinh tế, quốc phòng, an ninh và đối ngoại", ans: "D" },
+{ id: 178, q: "Anh (chị) cho biết vùng đất Tây Nam Bộ hiện nay có bao nhiêu tỉnh, thành phố?", a: "11 tỉnh và 2 thành phố", b: "12 tỉnh và 1 thành phố", c: "13 tỉnh và 2 thành phố", d: "14 tỉnh và 1 thành phố", ans: "B" },
+{ id: 179, q: "Anh (chị) cho biết những tỉnh nào của vùng đất Tây Nam Bộ có đường biên giới giáp với Vương quốc Campuchia?", a: "Long An, Đồng Tháp, An Giang", b: "Long An, Đồng Tháp, An Giang, Hậu Giang", c: "Đồng Tháp, An Giang, Kiên Giang, Trà Vinh", d: "Long An, Đồng Tháp, An Giang, Kiên Giang", ans: "D" },
+{ id: 180, q: "Anh (chị) cho biết Tây Nam Bộ có bao nhiêu kilômét đường biên giới chung với Vương quốc Campuchia?", a: "409 km", b: "544 km", c: "565 km", d: "403 km", ans: "A" },
+{ id: 181, q: "Anh (chị) cho biết trước khi trở thành lãnh thổ của Việt Nam, vùng đất Tây Nam Bộ do vương quốc nào quản lý?", a: "Vương quốc Phù Nam", b: "Vương quốc Campuchia", c: "Vương quốc Chân Lạp", d: "Vương quốc Mã Lai", ans: "A" },
+{ id: 182, q: "Anh (chị) cho biết nền văn hóa nào là đặc trưng của vương quốc Phù Nam?", a: "Văn hóa Óc Eo", b: "Văn hóa Ăng Co", c: "Văn hóa Sa Huỳnh", d: "Văn hóa Đông Sơn", ans: "A" },
+{ id: 183, q: "Anh (chị) cho biết vì sao gần 10 thế kỷ (từ thế kỷ VIII-XVII) vùng đất Tây Nam Bộ là vùng đất hoang sơ, chưa có sự quản lý của nước Chân Lạp?", a: "Vì đây là vùng đất hoang sơ chưa có điều kiện khai thác", b: "Vì không có hiệu quả kinh tế", c: "Vì đây là vùng đất còn ngập nước ngập thú dữ nhiều, trình độ sản xuất còn thấp kém, manh mún, lại đối phó với quân Xiêm ở phía tây", d: "Tất cả đều sai", ans: "C" },
+{ id: 184, q: "Anh (chị) cho biết Vương quốc Phù Nam và nước Chân Lạp có nền văn hóa như thế nào?", a: "Giống nhau", b: "Khác nhau", c: "Đồng nhất một phần", d: "Tất cả điều đúng", ans: "B" },
+{ id: 185, q: "Anh (chị) cho biết Nguyễn Hữu Cảnh có công gì đối với vùng đất Nam Bộ nói chung và Tây Nam Bộ nói riêng?", a: "Thiết lập đơn vị hành chính, lập thôn, xã; đặt chức giám quân, cai bộ và ký lục để cai trị.", b: "Chỉ huy mọi người khai hoang", c: "Thực hiện giao thương với các nước", d: "Cho lập sổ địa bạ", ans: "A" },
+{ id: 186, q: "Anh (chị) cho biết đến năm bao nhiêu thì việc xác lập chủ quyền của Việt Nam đối với vùng đất Tây Nam Bộ được hoàn thành?", a: "Năm 1757", b: "Năm 1758", c: "Năm 1759", d: "Năm 1760", ans: "C" },
+{ id: 187, q: "Anh (chị) cho biết từ khi Đảng Cộng sản Việt Nam ra đời, dưới sự lãnh đạo của Đảng thì vùng đất Tây Nam Bộ như thế nào?", a: "Ngày càng phát triển", b: "Ngày càng hưng thịnh", c: "Ngày càng thắng lợi", d: "Ngày càng sung túc", ans: "C" },
+{ id: 188, q: "Anh (chị) cho biết người nào có công lớn nhất trong quá trình chinh phục vùng đất Tây Nam Bộ?", a: "Người Khơme", b: "Người Việt", c: "Người Chăm", d: "Người Hoa", ans: "B" },
+{ id: 189, q: "Những cơ sở pháp lý nào khẳng định chủ quyền của Việt Nam đối với vùng đất Tây Nam Bộ?", a: "Hiệp ước giữa An Nam - Xiêm - Cao Miên ký tháng 12 năm 1845", b: "Hiệp ước Việt - Xiêm ký năm 1847", c: "Hiệp ước Xiêm - Cao Miên ký năm 1863...", d: "Tất cả đều đúng", ans: "D" },
+            { id: 190, q: "Có bao nhiêu tổ chức hoạt động chống phá chủ quyền của Việt Nam đối với vùng đất Tây Nam Bộ?", a: "3", b: "4", c: "5", d: "6", ans: "B" },
+            { id: 191, q: "Nội dung cơ bản trong âm mưu, thủ đoạn chống phá chủ quyền của Việt Nam đối với vùng đất Tây Nam Bộ của các thế lực thù địch là gì?", a: "Đòi chủ quyền cho tộc người Khơme ở vùng đất Tây Nam Bộ.", b: "Tạo tâm lý hoang mang cho các dân tộc đang sinh sống ở đây.", c: "Gây khó khăn cho Việt Nam trong quá trình hội nhập quốc tế.", d: "Ảnh hưởng ngoại giao giữa Việt Nam và Campuchia.", ans: "A" },
+            { id: 192, q: "Quan điểm của Đảng và Nhà nước ta về chủ quyền của Việt Nam đối với vùng đất Tây Nam Bộ?", a: "Kiên quyết đấu tranh làm thất bại âm mưu, thủ đoạn của các thế lực thù địch, cơ hội, phản động nhằm kích động ly khai dân tộc...", b: "Bảo vệ vững chắc độc lập, chủ quyền, toàn vẹn lãnh thổ của Tổ quốc. Trong đó có vùng đất Tây Nam Bộ.", c: "Giữ vững môi trường hòa bình, ổn định để phát triển đất nước.", d: "Tất cả đều đúng", ans: "D" },
+            { id: 193, q: "Trách nhiệm của bản thân đối với vùng đất Tây Nam Bộ là gì?", a: "Tin tưởng tuyệt đối vào quan điểm của Đảng và Nhà nước ta trong giải quyết vấn đề chủ quyền của Việt Nam đối với vùng đất Tây Nam Bộ là hoàn toàn đúng đắn, có cơ sở khoa học.", b: "Tuyên truyền, giáo dục cho bạn bè, người thân và nhân dân ở địa phương nhận thức sâu sắc vùng đất Tây Nam Bộ là của Việt Nam.", c: "Đề cao cảnh giác, kiên quyết phản bác những luận điệu xuyên tạc của các thế lực thù địch về chủ quyền của Việt Nam đối với vùng đất Tây Nam Bộ.", d: "Tất cả đều đúng", ans: "D" },
+            { id: 194, q: "Chúa Nguyễn Phúc Nguyên chính thức yêu cầu triều đình Chân Lạp để cho dân Việt mở rộng địa bàn khai phá trên những vùng đất thưa dân và dễ quản lý vào năm nào sau đây?", a: "1634", b: "1623", c: "1721", d: "1624", ans: "B" },
+{ id: 195, q: "Anh (chị) cho biết ai đã được triều đình nhà Nguyễn giao nhiệm vụ chỉ huy đào kênh Thoại Hà và kênh Vĩnh Tế?", a: "Nguyễn Hữu Cảnh", b: "Nguyễn Văn Thoại", c: "Nguyễn Phúc Chu", d: "Nguyễn Phúc Khoát", ans: "B" },
+{ id: 196, q: "Anh (chị) cho biết từ năm 1732 đến năm 1759 các đời vua Chân Lập đã nhiều lần tự nguyện cắt đất trao cho Chúa Nguyễn vì lý do gì sau đây?", a: "Chúa Nguyễn đòi hỏi phải chia đất", b: "Chúa Nguyễn đem quân đến đánh chiếm", c: "Các đời vua Chân Lạp bàn đất cho Chúa Nguyễn", d: "Do tình hình nội bộ phức tạp, các đời vua Chân Lạp đã nhiều lần tự nguyện cắt đất trao cho chúa Nguyễn để dẹp loạn, cứu giúp lúc hoạn nạn", ans: "D" },
+{ id: 197, q: "Anh (chị) cho biết nước Phù Nam từng tồn tại ở khu vực hạ lưu và châu thổ sông Mê Kông trong khoảng thế kỷ nào?", a: "Giai đoạn từ thế kỷ II đến thế kỷ VII", b: "Giai đoạn từ thế kỷ III đến thế kỷ VII", c: "Giai đoạn từ thế kỷ I đến thế kỷ VII", d: "Giai đoạn từ thế kỷ I đến thế kỷ VIII", ans: "C" },
+{ id: 198, q: "Anh (chị) cho biết vùng đất Tây Nam Bộ có đường bờ biển dài bao nhiêu kilômét?", a: "723", b: "733", c: "743", d: "753", ans: "C" },
+{ id: 199, q: "Anh (chị) cho biết Vương quốc Phù Nam bị Vương quốc Chân Lạp thôn tính và thuộc về Vương quốc Chân Lạp trong khoảng thời gian nào?", a: "Từ thế kỷ VI đến thế kỷ XVI", b: "Từ thế kỷ VII đến thế kỷ XVI", c: "Từ thế kỷ VIII đến thế kỷ XVI", d: "Cả 3 đều sai", ans: "B" },           
+{ id: 200, q: "Đâu là căn cứ cơ sở lịch sử để khẳng định chủ quyền của Việt Nam đối với vùng đất Tây Nam Bộ?", a: "Căn cứ ghi chép Thư tịch cổ Trung Quốc", b: "Từ thế kỷ XVI chủ quyền thực tế của Việt Nam đối với vùng đất TNB được xác lập", c: "Căn cứ kết quả khảo cổ học xác định di chỉ về mặt văn hóa và Lịch sử hình thành cộng đồng cư dân", d: "Cả ba đáp án trên đều đúng", ans: "D" },
+            { id: 201, q: "Chủ quyền thực tế của Việt Nam đối với vùng đất Tây Nam Bộ được xác lập thời gian nào?", a: "Từ thế kỷ XVI", b: "Từ thế kỷ XVII", c: "Từ thế kỷ XVIII", d: "Từ thế kỷ XIX", ans: "A" },
+            { id: 202, q: "Sinh viên có trách nhiệm như thế nào trong đấu tranh làm thất bại âm mưu, thủ đoạn của các thế lực thù địch chống phá chủ quyền của Việt Nam đối với vùng đất Tây Nam Bộ?", a: "Nhận thức sâu sắc những nội dung cơ bản về chủ quyền của Việt Nam đối với vùng đất Tây Nam Bộ.", b: "Tuyên truyền, giáo dục cho bạn bè, người thân và nhân dân ở địa phương nhận thức sâu sắc vùng đất Tây Nam Bộ là của Việt Nam.", c: "Thực hiện đoàn kết các dân tộc anh em, chống phân biệt, kỳ thị với bà con dân tộc thiểu số, nhất là đồng bào dân tộc Khmer ở vùng đất Tây Nam Bộ.", d: "Tất cả các ý trên đều đúng", ans: "D" },
+            { id: 203, q: "Đâu là tiềm năng, thế mạnh của vùng đất Tây Nam Bộ?", a: "Tiềm năng, thế mạnh về phát triển nông nghiệp.", b:"Tiềm năng, thế mạnh về đánh bắt và nuôi trồng thuỷ hải sản.", c: "Tiềm năng, thế mạnh về phát triển công nghiệp nặng.", d: "Cả ý A và B đều đúng", ans: "D" }
+        ];
+
+        // Tạo danh sách đầy đủ 203 câu (điền các câu thiếu bằng câu hỏi mẫu)
+        const fullQuizData = [];
+        for (let i = 1; i <= 203; i++) {
+            const found = quizData.find(item => item.id === i);
+            if (found) {
+                fullQuizData.push(found);
+            } else {
+                fullQuizData.push({
+                    id: i,
+                    q: `: Các màu sắc nào sau đây được biểu thị cho chất lượng môi trường không khí Ô nhiễm.`,
+                    a: "Cam, đỏ, tím, nâu",
+                    b: "Xanh, cam, tím, nâu",
+                    c: "Vàng, đỏ, tím, nâu",
+                    d: "Vàng, cam, đỏ, tím",
+                    ans: "A"
+                });
+            }
+        }
+
+        let currentIndex = 0;
+        const userAnswers = {}; // Lưu trữ trạng thái câu trả lời đã chọn
+
+        // Khởi tạo giao diện lưới câu hỏi bên trái
+        function initGrid() {
+            const grid = document.getElementById('questionGrid');
+            grid.innerHTML = '';
+            fullQuizData.forEach((item, index) => {
+                const btn = document.createElement('div');
+                btn.className = 'grid-item';
+                btn.id = `grid-item-${index}`;
+                btn.innerText = item.id;
+                btn.onclick = () => jumpToQuestion(index);
+                grid.appendChild(btn);
+            });
+            updateActiveGridStatus();
+        }
+
+        // Hiển thị câu hỏi hiện tại lên màn hình chính
+        function renderQuestion() {
+            const currentQuestion = fullQuizData[currentIndex];
+            
+            document.getElementById('currentQuestionNum').innerText = `Câu hỏi ${currentQuestion.id} / 203`;
+            document.getElementById('questionText').innerText = currentQuestion.q;
+            
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            const options = [
+                { key: 'A', text: currentQuestion.a },
+                { key: 'B', text: currentQuestion.b },
+                { key: 'C', text: currentQuestion.c },
+                { key: 'D', text: currentQuestion.d }
+            ];
+
+            options.forEach(opt => {
+                if(!opt.text) return; // Nếu không có phương án thì bỏ qua
+                
+                const btn = document.createElement('button');
+                btn.className = 'option-button';
+                btn.innerHTML = `<strong>${opt.key}.</strong> &nbsp; ${opt.text}`;
+                
+                // Nếu câu này đã được người dùng trả lời
+                if (userAnswers[currentIndex]) {
+                    btn.disabled = true;
+                    if (opt.key === currentQuestion.ans) {
+                        btn.classList.add('correct'); // Luôn tô màu xanh cho đáp án đúng
+                    }
+                    if (userAnswers[currentIndex] === opt.key && opt.key !== currentQuestion.ans) {
+                        btn.classList.add('wrong'); // Tô màu đỏ nếu người dùng chọn sai
+                    }
+                } else {
+                    btn.onclick = () => handleSelectAnswer(opt.key);
+                }
+                
+                container.appendChild(btn);
+            });
+
+            // Cập nhật trạng thái của nút Trước/Sau
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === fullQuizData.length - 1;
+            
+            updateActiveGridStatus();
+        }
+
+        // Xử lý khi người dùng click vào một đáp án
+        function handleSelectAnswer(selectedKey) {
+            const currentQuestion = fullQuizData[currentIndex];
+            userAnswers[currentIndex] = selectedKey;
+
+            // Cập nhật lên lưới bên trái
+            const gridItem = document.getElementById(`grid-item-${currentIndex}`);
+            if (selectedKey === currentQuestion.ans) {
+                gridItem.classList.add('answered-correct');
+            } else {
+                gridItem.classList.add('answered-wrong');
+            }
+
+            // Tải lại câu hỏi ngay để hiển thị kết quả Đúng/Sai trực quan bằng màu sắc
+            renderQuestion();
+            calculateStats();
+        }
+
+        // Chuyển câu hỏi (Tới/Lùi)
+        function changeQuestion(step) {
+            currentIndex += step;
+            if (currentIndex < 0) currentIndex = 0;
+            if (currentIndex >= fullQuizData.length) currentIndex = fullQuizData.length - 1;
+            renderQuestion();
+        }
+
+        // Nhảy đến câu bất kỳ khi click vào ô bên trái
+        function jumpToQuestion(index) {
+            currentIndex = index;
+            renderQuestion();
+        }
+
+        // Thay đổi đường viền để biết đang đứng ở ô câu hỏi nào
+        function updateActiveGridStatus() {
+            fullQuizData.forEach((_, index) => {
+                const item = document.getElementById(`grid-item-${index}`);
+                if (item) {
+                    if (index === currentIndex) {
+                        item.classList.add('active');
+                    } else {
+                        item.classList.remove('active');
+                    }
+                }
+            });
+        }
+
+        // Tính toán thống kê số câu đúng, câu sai và tiến độ
+        function calculateStats() {
+            let correct = 0;
+            let wrong = 0;
+            const answeredTotal = Object.keys(userAnswers).length;
+
+            fullQuizData.forEach((item, index) => {
+                if (userAnswers[index]) {
+                    if (userAnswers[index] === item.ans) {
+                        correct++;
+                    } else {
+                        wrong++;
+                    }
+                }
+            });
+
+            document.getElementById('correctCount').innerText = `Bé Thỏ đã đúng: ${correct}`;
+            document.getElementById('wrongCount').innerText = `Bé Thỏ đã sai cố lên nào: ${wrong}`;
+            document.getElementById('progressCount').innerText = `Tiến độ: ${answeredTotal} / 203`;
+        }
+
+        // Khởi chạy ứng dụng web khi tải trang xong
+        window.onload = () => {
+            initGrid();
+            renderQuestion();
+        };
+    </script>
+</body>
+</html>
